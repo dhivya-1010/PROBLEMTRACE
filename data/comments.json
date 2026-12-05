@@ -1,0 +1,38 @@
+[
+  {
+    "id": "8befc83f-69fb-412a-85aa-eda3a25cb3ac",
+    "postId": "e2012316-27c4-4119-8310-ac353f492794",
+    "authorId": "29f147a6-03ff-4630-b0e5-787329576310",
+    "text": "The paraffin wax latent heat curve matches the 72h requirement, but watch for volume expansion during phase transitions. Have you modeled 15% elastomeric expansion margins?",
+    "likes": 14,
+    "createdAt": "2026-12-05T08:04:36.939Z",
+    "updatedAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "5cecf4b9-97af-45d9-b769-38959d8bedd7",
+    "postId": "e2012316-27c4-4119-8310-ac353f492794",
+    "authorId": "be725d27-622d-4a16-9e59-d0b92ec7b5e5",
+    "text": "We tested a coconut oil-derived bio-ester eutectic mix in our Zurich chamber last month. Enthalpy reached 214 kJ/kg at 4.2°C melting point. Happy to share telemetry into your project room!",
+    "likes": 22,
+    "createdAt": "2026-12-05T08:26:36.939Z",
+    "updatedAt": "2026-12-05T08:26:36.939Z"
+  },
+  {
+    "id": "8c350e15-ca62-4b90-958b-1e17f6e100f4",
+    "postId": "cd0aa2d6-19a3-4dcd-b756-6aaa8bd31b14",
+    "authorId": "29f147a6-03ff-4630-b0e5-787329576310",
+    "text": "The sulfate-anion exclusion mechanism is brilliant. Are you observing any local boundary pH spikes near the cathode interface?",
+    "likes": 11,
+    "createdAt": "2026-12-05T07:04:36.939Z",
+    "updatedAt": "2026-12-05T07:04:36.939Z"
+  },
+  {
+    "id": "0efbaa05-4537-4f1d-a001-f42b9372d741",
+    "postId": "cd72c18a-01dd-4416-b6a5-10ae0f45d103",
+    "authorId": "e0c07d42-22fa-4c5a-b577-a6ca10ade58b",
+    "text": "Grid frequency harmonics (specifically 3rd & 5th order sidebands) correlate tightly with eccentric rotor friction. Check IEEE PES 2021 paper #489.",
+    "likes": 9,
+    "createdAt": "2026-12-05T06:04:36.939Z",
+    "updatedAt": "2026-12-05T06:04:36.939Z"
+  }
+]

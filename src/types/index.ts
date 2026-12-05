@@ -1,4 +1,8 @@
-export interface UserProfile {
+// Normalized JSON Storage Record Types
+
+export interface UserRecord {
+  id: string;
+  userCode: string;
   name: string;
   handle: string;
   avatar: string;
@@ -9,27 +13,115 @@ export interface UserProfile {
   github: string;
   linkedin: string;
   skills: string[];
+  verified: boolean;
   followersCount: number;
   followingCount: number;
   problemsCount: number;
   projectsCount: number;
   solutionsCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PostConstraint {
+  label: string;
+  value: string;
+  status?: "ok" | "warn" | "danger";
+}
+
+export interface PostCdevMatch {
+  score: number;
+  reference: string;
+  targetId: string;
+}
+
+export interface PostRecord {
+  id: string;
+  authorId: string;
+  category: string;
+  status: "Open" | "Exploring" | "In Validation" | "Solved";
+  title: string;
+  description: string;
+  image: string;
+  imageCaption?: string;
+  skills: string[];
+  constraints: PostConstraint[];
+  cdevMatch?: PostCdevMatch;
+  location: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommentRecord {
+  id: string;
+  postId: string;
+  authorId: string;
+  text: string;
+  likes: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LikeRecord {
+  id: string;
+  postId: string;
+  userId: string;
+  createdAt: string;
+}
+
+export interface BookmarkRecord {
+  id: string;
+  postId: string;
+  userId: string;
+  createdAt: string;
+}
+
+// Hydrated Frontend View Models
+
+export interface UserProfile {
+  id?: string;
+  userCode?: string;
+  name: string;
+  handle: string;
+  avatar: string;
+  role: string;
+  institution: string;
+  bio: string;
+  location: string;
+  github: string;
+  linkedin: string;
+  skills: string[];
+  verified?: boolean;
+  followersCount: number;
+  followingCount: number;
+  problemsCount: number;
+  projectsCount: number;
+  solutionsCount: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface CommentItem {
   id: string;
+  postId?: string;
+  authorId?: string;
   author: string;
   handle: string;
   avatar: string;
   role: string;
   text: string;
   timestamp: string;
+  createdAt?: string;
+  updatedAt?: string;
   likes: number;
 }
 
 export interface PostItem {
   id: string;
+  authorId?: string;
   author: {
+    id?: string;
+    userCode?: string;
     name: string;
     handle: string;
     role: string;
@@ -38,6 +130,8 @@ export interface PostItem {
     verified: boolean;
   };
   timestamp: string;
+  createdAt?: string;
+  updatedAt?: string;
   category: string;
   status: "Open" | "Exploring" | "In Validation" | "Solved";
   title: string;
@@ -45,12 +139,8 @@ export interface PostItem {
   image: string;
   imageCaption?: string;
   skills: string[];
-  constraints: { label: string; value: string; status?: "ok" | "warn" | "danger" }[];
-  cdevMatch?: {
-    score: number;
-    reference: string;
-    targetId: string;
-  };
+  constraints: PostConstraint[];
+  cdevMatch?: PostCdevMatch;
   likesCount: number;
   isLiked: boolean;
   isSaved: boolean;
@@ -58,6 +148,8 @@ export interface PostItem {
   comments: CommentItem[];
   location: string;
 }
+
+// Existing UI Domain Types (Unmigrated Prototype Views)
 
 export interface StorySlide {
   title: string;
@@ -130,4 +222,3 @@ export interface ProofObligation {
   evidenceType?: string;
   testScore?: string;
 }
-

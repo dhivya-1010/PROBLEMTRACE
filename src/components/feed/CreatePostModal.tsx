@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Plus,
@@ -11,65 +11,93 @@ import {
   Check,
   Sparkles,
   Layers,
-  Upload
+  Upload,
+  Pencil
 } from "lucide-react";
-import { PostItem, UserProfile } from "@/types";
+import { PostConstraint, PostItem, UserProfile } from "@/types";
 import { useToast } from "@/components/ui/Toast";
+
+export interface PostFormPayload {
+  title: string;
+  description: string;
+  category: string;
+  status: "Open" | "Exploring" | "In Validation" | "Solved";
+  image: string;
+  imageCaption?: string;
+  skills: string[];
+  constraints: PostConstraint[];
+  location: string;
+}
 
 interface CreatePostModalProps {
   isOpen: boolean;
   onClose: () => void;
   profile: UserProfile;
-  onAddPost: (newPost: PostItem) => void;
+  onAddPost: (payload: PostFormPayload) => Promise<void> | void;
+  editingPost?: PostItem | null;
+  onUpdatePost?: (postId: string, payload: PostFormPayload) => Promise<void> | void;
 }
+
+const DEFAULT_IMAGES = [
+  {
+    name: "Thermal Finite Element Model",
+    url: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1000&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "Tidal Submerged Turbine Array",
+    url: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1000&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "Nanotech Silicon Surface AFM",
+    url: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1000&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "Bio-Composite Microstructure SEM",
+    url: "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=1000&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "Cryogenic Phase Change Matrix",
+    url: "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=1000&auto=format&fit=crop&q=80",
+  },
+  {
+    name: "Autonomous Sensor Array",
+    url: "https://images.unsplash.com/photo-1581093588401-fbb62a02f120?w=1000&auto=format&fit=crop&q=80",
+  },
+];
+
+const PRESET_CATEGORIES = [
+  "Energy Storage · Healthcare",
+  "Marine · Robotics",
+  "Semiconductors · Green Chem",
+  "Materials · Agriculture",
+  "Distributed Systems · AI",
+  "Biomedical Hardware",
+];
 
 export function CreatePostModal({
   isOpen,
   onClose,
   profile,
   onAddPost,
+  editingPost = null,
+  onUpdatePost,
 }: CreatePostModalProps) {
   const { showToast } = useToast();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Energy Storage · Healthcare");
-  const [status, setStatus] = useState<"Open" | "Exploring" | "In Validation">("Open");
+  const [status, setStatus] = useState<"Open" | "Exploring" | "In Validation" | "Solved">("Open");
   const [location, setLocation] = useState("Delft, Netherlands · Global Commons");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Selected preset image or custom URL
-  const sampleImages = [
-    {
-      name: "Thermal Finite Element Model",
-      url: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1000&auto=format&fit=crop&q=80",
-    },
-    {
-      name: "Tidal Submerged Turbine Array",
-      url: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1000&auto=format&fit=crop&q=80",
-    },
-    {
-      name: "Nanotech Silicon Surface AFM",
-      url: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1000&auto=format&fit=crop&q=80",
-    },
-    {
-      name: "Bio-Composite Microstructure SEM",
-      url: "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=1000&auto=format&fit=crop&q=80",
-    },
-    {
-      name: "Cryogenic Phase Change Matrix",
-      url: "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=1000&auto=format&fit=crop&q=80",
-    },
-    {
-      name: "Autonomous Sensor Array",
-      url: "https://images.unsplash.com/photo-1581093588401-fbb62a02f120?w=1000&auto=format&fit=crop&q=80",
-    },
-  ];
+  const sampleImages = DEFAULT_IMAGES;
 
   const [selectedImage, setSelectedImage] = useState(sampleImages[0].url);
   const [imageCaption, setImageCaption] = useState(sampleImages[0].name);
 
   // Constraints
-  const [constraints, setConstraints] = useState([
+  const [constraints, setConstraints] = useState<PostConstraint[]>([
     { label: "Target Duration", value: "72 Hours" },
     { label: "Max Unit Cost", value: "< $35" },
     { label: "Ambient Temp", value: "-10°C to +48°C" },
@@ -80,6 +108,39 @@ export function CreatePostModal({
   // Skills
   const [skills, setSkills] = useState(["#ThermalDynamics", "#PhaseChangeMaterials"]);
   const [skillInput, setSkillInput] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (editingPost) {
+      setTitle(editingPost.title);
+      setDescription(editingPost.description);
+      setCategory(editingPost.category);
+      setStatus(editingPost.status);
+      setLocation(editingPost.location || profile.location || "Global Commons");
+      setSelectedImage(editingPost.image || DEFAULT_IMAGES[0].url);
+      setImageCaption(editingPost.imageCaption || "");
+      setConstraints(
+        editingPost.constraints?.length
+          ? editingPost.constraints
+          : [{ label: "Target Scope", value: "Open Spec" }]
+      );
+      setSkills(editingPost.skills?.length ? editingPost.skills : ["#OpenResearch"]);
+    } else {
+      setTitle("");
+      setDescription("");
+      setCategory("Energy Storage · Healthcare");
+      setStatus("Open");
+      setLocation(profile.location || "Delft, Netherlands · Global Commons");
+      setSelectedImage(DEFAULT_IMAGES[0].url);
+      setImageCaption(DEFAULT_IMAGES[0].name);
+      setConstraints([
+        { label: "Target Duration", value: "72 Hours" },
+        { label: "Max Unit Cost", value: "< $35" },
+        { label: "Ambient Temp", value: "-10°C to +48°C" },
+      ]);
+      setSkills(["#ThermalDynamics", "#PhaseChangeMaterials"]);
+    }
+  }, [isOpen, editingPost, profile.location]);
 
   if (!isOpen) return null;
 
@@ -114,24 +175,14 @@ export function CreatePostModal({
     setSkills((prev) => prev.filter((s) => s !== skill));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) {
       showToast("Please enter a problem title and description", "error");
       return;
     }
 
-    const newPost: PostItem = {
-      id: `post-${Date.now()}`,
-      author: {
-        name: profile.name,
-        handle: profile.handle,
-        role: profile.role,
-        institution: profile.institution,
-        avatar: profile.avatar,
-        verified: true,
-      },
-      timestamp: "Just now",
+    const payload: PostFormPayload = {
       category,
       status,
       title: title.trim(),
@@ -140,26 +191,25 @@ export function CreatePostModal({
       imageCaption: imageCaption || "Technical schematic submitted with verification parameters.",
       skills: skills.length > 0 ? skills : ["#OpenResearch"],
       constraints: constraints.length > 0 ? constraints : [{ label: "Target Scope", value: "Open Spec" }],
-      cdevMatch: {
-        score: Math.floor(Math.random() * 20) + 78,
-        reference: "Historical CDEV Library Candidate",
-        targetId: "cdev",
-      },
-      likesCount: 1,
-      isLiked: true,
-      isSaved: false,
-      commentsCount: 0,
-      comments: [],
       location,
     };
 
-    onAddPost(newPost);
-    showToast("Problem post published to the social network!", "success");
-    onClose();
-
-    // Reset form
-    setTitle("");
-    setDescription("");
+    try {
+      setIsSubmitting(true);
+      if (editingPost && onUpdatePost) {
+        await onUpdatePost(editingPost.id, payload);
+      } else {
+        await onAddPost(payload);
+      }
+      onClose();
+      setTitle("");
+      setDescription("");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to save post";
+      showToast(msg, "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -171,11 +221,15 @@ export function CreatePostModal({
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-700 flex items-center justify-center font-bold">
-              <Plus className="w-4 h-4" />
+              {editingPost ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Create Problem Post</h2>
-              <p className="text-xs text-slate-500">Publish to the scientific commons</p>
+              <h2 className="text-sm font-bold text-slate-900">
+                {editingPost ? "Edit Problem Post" : "Create Problem Post"}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {editingPost ? "Update specification in JSON storage" : "Publish to the scientific commons"}
+              </p>
             </div>
           </div>
           <button
@@ -229,12 +283,14 @@ export function CreatePostModal({
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-500 outline-none"
               >
-                <option value="Energy Storage · Healthcare">Energy Storage · Healthcare</option>
-                <option value="Marine · Robotics">Marine · Robotics</option>
-                <option value="Semiconductors · Clean Chem">Semiconductors · Clean Chem</option>
-                <option value="Materials · Agriculture">Materials · Agriculture</option>
-                <option value="Distributed Systems · AI">Distributed Systems · AI</option>
-                <option value="Biomedical Hardware">Biomedical Hardware</option>
+                {PRESET_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+                {!PRESET_CATEGORIES.includes(category) && (
+                  <option value={category}>{category}</option>
+                )}
               </select>
             </div>
 
@@ -244,12 +300,13 @@ export function CreatePostModal({
               </label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value as any)}
+                onChange={(e) => setStatus(e.target.value as "Open" | "Exploring" | "In Validation" | "Solved")}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-500 outline-none"
               >
                 <option value="Open">Open for Collaboration</option>
                 <option value="Exploring">Exploring Historical Lineage</option>
                 <option value="In Validation">In Proof Validation</option>
+                <option value="Solved">Solved / Validated</option>
               </select>
             </div>
           </div>
@@ -421,7 +478,7 @@ export function CreatePostModal({
           {/* Footer Actions */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
             <span className="text-[11px] text-slate-400">
-              Persists immediately in your local workspace.
+              Persists via JSON storage API.
             </span>
             <div className="flex gap-2">
               <button
@@ -433,9 +490,14 @@ export function CreatePostModal({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm"
+                disabled={isSubmitting}
+                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold transition shadow-sm"
               >
-                Publish Problem Post
+                {isSubmitting
+                  ? "Saving..."
+                  : editingPost
+                  ? "Save Changes"
+                  : "Publish Problem Post"}
               </button>
             </div>
           </div>

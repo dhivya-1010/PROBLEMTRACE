@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Settings,
   User,
@@ -20,7 +20,7 @@ import { useToast } from "@/components/ui/Toast";
 
 interface SettingsViewProps {
   profile: UserProfile;
-  onSaveProfile: (profile: UserProfile) => void;
+  onSaveProfile: (profile: UserProfile) => Promise<void> | void;
   onNavigateAction: (view: string) => void;
 }
 
@@ -39,6 +39,13 @@ export function SettingsView({
   const [bio, setBio] = useState(profile.bio);
   const [avatar, setAvatar] = useState(profile.avatar);
 
+  useEffect(() => {
+    setName(profile.name);
+    setHandle(profile.handle);
+    setBio(profile.bio);
+    setAvatar(profile.avatar);
+  }, [profile]);
+
   // Notification toggles
   const [notifCdev, setNotifCdev] = useState(true);
   const [notifEvidence, setNotifEvidence] = useState(true);
@@ -54,16 +61,23 @@ export function SettingsView({
   const [compactCards, setCompactCards] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const handleSaveAccount = (e: React.FormEvent) => {
+  const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveProfile({
-      ...profile,
-      name,
-      handle,
-      bio,
-      avatar,
-    });
-    showToast("Settings updated successfully", "success");
+    const normalizedHandle = handle.trim().startsWith("@")
+      ? handle.trim()
+      : `@${handle.trim()}`;
+    try {
+      await onSaveProfile({
+        ...profile,
+        name: name.trim(),
+        handle: normalizedHandle,
+        bio: bio.trim(),
+        avatar,
+      });
+      showToast("Settings updated successfully", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to save settings", "error");
+    }
   };
 
   return (

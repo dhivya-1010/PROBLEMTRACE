@@ -12,7 +12,10 @@ import {
   MapPin,
   Send,
   ArrowRight,
-  Shield
+  Shield,
+  Pencil,
+  Trash2,
+  Check
 } from "lucide-react";
 import { PostItem } from "@/types";
 import { useToast } from "@/components/ui/Toast";
@@ -24,7 +27,11 @@ interface PostDetailModalProps {
   onNavigateAction: (view: string) => void;
   onToggleLike: (postId: string) => void;
   onToggleSave: (postId: string) => void;
-  onAddComment: (postId: string, comment: string) => void;
+  onAddComment: (postId: string, comment: string) => Promise<void> | void;
+  onEditComment?: (postId: string, commentId: string, comment: string) => Promise<void> | void;
+  onDeleteComment?: (postId: string, commentId: string) => Promise<void> | void;
+  onEditPost?: (post: PostItem) => void;
+  onDeletePost?: (postId: string) => Promise<void> | void;
 }
 
 export function PostDetailModal({
@@ -35,18 +42,28 @@ export function PostDetailModal({
   onToggleLike,
   onToggleSave,
   onAddComment,
+  onEditComment,
+  onDeleteComment,
+  onEditPost,
+  onDeletePost,
 }: PostDetailModalProps) {
   const { showToast } = useToast();
   const [commentInput, setCommentInput] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingCommentText, setEditingCommentText] = useState("");
 
   if (!post) return null;
 
-  const handleCommentSubmit = (e: React.FormEvent) => {
+  const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commentInput.trim()) return;
-    onAddComment(post.id, commentInput.trim());
-    setCommentInput("");
-    showToast("Comment submitted", "info");
+    try {
+      await onAddComment(post.id, commentInput.trim());
+      setCommentInput("");
+      showToast("Comment submitted", "info");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to submit comment", "error");
+    }
   };
 
   const handleShare = () => {
@@ -92,12 +109,38 @@ export function PostDetailModal({
                 <p className="text-[11px] text-slate-500">{post.author.handle}</p>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {onEditPost && (
+                <button
+                  onClick={() => {
+                    onClose();
+                    onEditPost(post);
+                  }}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                  title="Edit post"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {onDeletePost && (
+                <button
+                  onClick={async () => {
+                    await onDeletePost(post.id);
+                    onClose();
+                  }}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                  title="Delete post"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                onClick={onClose}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Scrollable details and comments */}
@@ -163,15 +206,72 @@ export function PostDetailModal({
               {post.comments.length === 0 ? (
                 <p className="text-xs text-slate-400 italic">No comments yet.</p>
               ) : (
-                post.comments.map((c) => (
-                  <div key={c.id} className="text-xs space-y-0.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800">{c.author}</span>
-                      <span className="text-[10px] text-slate-400">{c.timestamp}</span>
+                post.comments.map((c) => {
+                  const isEditingThis = editingCommentId === c.id;
+                  return (
+                    <div key={c.id} className="text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-800">{c.author}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="text-[10px] text-slate-400">{c.timestamp}</span>
+                          {onEditComment && !isEditingThis && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingCommentId(c.id);
+                                setEditingCommentText(c.text);
+                              }}
+                              className="p-0.5 text-slate-400 hover:text-slate-700"
+                              title="Edit comment"
+                            >
+                              <Pencil className="w-3 h-3" />
+                            </button>
+                          )}
+                          {onDeleteComment && !isEditingThis && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteComment(post.id, c.id)}
+                              className="p-0.5 text-slate-400 hover:text-rose-600"
+                              title="Delete comment"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {isEditingThis ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="text"
+                            value={editingCommentText}
+                            onChange={(e) => setEditingCommentText(e.target.value)}
+                            className="flex-1 bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!editingCommentText.trim() || !onEditComment) return;
+                              await onEditComment(post.id, c.id, editingCommentText.trim());
+                              setEditingCommentId(null);
+                            }}
+                            className="p-1 rounded bg-slate-900 text-white"
+                          >
+                            <Check className="w-3 h-3 text-teal-400" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingCommentId(null)}
+                            className="p-1 rounded border border-slate-200 text-slate-500"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-slate-600">{c.text}</p>
+                      )}
                     </div>
-                    <p className="text-slate-600">{c.text}</p>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

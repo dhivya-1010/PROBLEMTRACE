@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Heart,
   MessageCircle,
@@ -14,7 +14,11 @@ import {
   ArrowRight,
   Shield,
   Layers,
-  ChevronDown
+  ChevronDown,
+  Pencil,
+  Trash2,
+  Check,
+  X
 } from "lucide-react";
 import { PostItem } from "@/types";
 import { useToast } from "@/components/ui/Toast";
@@ -25,7 +29,11 @@ interface PostCardProps {
   onNavigateAction: (view: string) => void;
   onToggleSave: (postId: string) => void;
   onToggleLike: (postId: string) => void;
-  onAddComment: (postId: string, commentText: string) => void;
+  onAddComment: (postId: string, commentText: string) => Promise<void> | void;
+  onEditPost?: (post: PostItem) => void;
+  onDeletePost?: (postId: string) => Promise<void> | void;
+  onEditComment?: (postId: string, commentId: string, commentText: string) => Promise<void> | void;
+  onDeleteComment?: (postId: string, commentId: string) => Promise<void> | void;
 }
 
 export function PostCard({
@@ -35,12 +43,31 @@ export function PostCard({
   onToggleSave,
   onToggleLike,
   onAddComment,
+  onEditPost,
+  onDeletePost,
+  onEditComment,
+  onDeleteComment,
 }: PostCardProps) {
   const { showToast } = useToast();
   const [showComments, setShowComments] = useState(false);
   const [commentInput, setCommentInput] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLikedAnimation, setIsLikedAnimation] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingCommentText, setEditingCommentText] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [menuOpen]);
 
   const handleLike = () => {
     setIsLikedAnimation(true);
@@ -55,13 +82,17 @@ export function PostCard({
     showToast("Problem link copied to clipboard!", "success");
   };
 
-  const handleCommentSubmit = (e: React.FormEvent) => {
+  const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commentInput.trim()) return;
-    onAddComment(post.id, commentInput.trim());
-    setCommentInput("");
-    setShowComments(true);
-    showToast("Comment published", "info");
+    try {
+      await onAddComment(post.id, commentInput.trim());
+      setCommentInput("");
+      setShowComments(true);
+      showToast("Comment published", "info");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to post comment", "error");
+    }
   };
 
   const statusColors = {
@@ -124,12 +155,43 @@ export function PostCard({
           >
             {post.status}
           </span>
-          <button
-            onClick={() => showToast("Options menu opened", "info")}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-50 transition"
-          >
-            <MoreHorizontal className="w-4 h-4" />
-          </button>
+          <div className="relative" ref={menuRef}>
+            <button
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-50 transition"
+              aria-label="Post options"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
+            {menuOpen && (
+              <div className="absolute right-0 mt-1 w-40 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-30">
+                {onEditPost && (
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onEditPost(post);
+                    }}
+                    className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  >
+                    <Pencil className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Edit Post</span>
+                  </button>
+                )}
+                {onDeletePost && (
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDeletePost(post.id);
+                    }}
+                    className="w-full px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Post</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -266,7 +328,7 @@ export function PostCard({
             className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
           >
             <MessageCircle className="w-5 h-5" />
-            <span>{post.commentsCount + post.comments.length}</span>
+            <span>{post.comments.length}</span>
           </button>
 
           {/* Share */}
@@ -326,36 +388,95 @@ export function PostCard({
                 No technical reviews yet. Be the first researcher to contribute.
               </p>
             ) : (
-              post.comments.map((comment) => (
-                <div
-                  key={comment.id}
-                  className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs text-xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={comment.avatar}
-                        alt={comment.author}
-                        className="w-6 h-6 rounded-full object-cover"
-                      />
-                      <div>
-                        <span className="font-bold text-slate-800">
-                          {comment.author}
+              post.comments.map((comment) => {
+                const isEditingThis = editingCommentId === comment.id;
+                return (
+                  <div
+                    key={comment.id}
+                    className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={comment.avatar}
+                          alt={comment.author}
+                          className="w-6 h-6 rounded-full object-cover"
+                        />
+                        <div>
+                          <span className="font-bold text-slate-800">
+                            {comment.author}
+                          </span>
+                          <span className="text-[10px] text-slate-400 ml-1.5">
+                            {comment.role}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[10px] text-slate-400">
+                          {comment.timestamp}
                         </span>
-                        <span className="text-[10px] text-slate-400 ml-1.5">
-                          {comment.role}
-                        </span>
+                        {onEditComment && !isEditingThis && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCommentId(comment.id);
+                              setEditingCommentText(comment.text);
+                            }}
+                            className="p-1 text-slate-400 hover:text-slate-700 rounded hover:bg-slate-100 transition"
+                            title="Edit comment"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                        )}
+                        {onDeleteComment && !isEditingThis && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteComment(post.id, comment.id)}
+                            className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 transition"
+                            title="Delete comment"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                     </div>
-                    <span className="text-[10px] text-slate-400">
-                      {comment.timestamp}
-                    </span>
+                    {isEditingThis ? (
+                      <div className="mt-2 pl-8 flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={editingCommentText}
+                          onChange={(e) => setEditingCommentText(e.target.value)}
+                          className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!editingCommentText.trim() || !onEditComment) return;
+                            await onEditComment(post.id, comment.id, editingCommentText.trim());
+                            setEditingCommentId(null);
+                          }}
+                          className="p-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800"
+                          title="Save"
+                        >
+                          <Check className="w-3 h-3 text-teal-400" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCommentId(null)}
+                          className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100"
+                          title="Cancel"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-slate-700 mt-1.5 leading-relaxed pl-8">
+                        {comment.text}
+                      </p>
+                    )}
                   </div>
-                  <p className="text-slate-700 mt-1.5 leading-relaxed pl-8">
-                    {comment.text}
-                  </p>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 

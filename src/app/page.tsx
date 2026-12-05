@@ -10,9 +10,24 @@ import {
   Sparkles,
   Network
 } from "lucide-react";
-import { initialProfile, mockStories, mockPosts } from "@/data/mockData";
+import { mockStories } from "@/data/mockData";
 import { PostItem, UserProfile } from "@/types";
 import { ToastProvider, useToast } from "@/components/ui/Toast";
+import {
+  apiCreateComment,
+  apiCreatePost,
+  apiDeleteComment,
+  apiDeletePost,
+  apiGetPosts,
+  apiGetUsers,
+  apiLikePost,
+  apiRemoveBookmark,
+  apiSaveBookmark,
+  apiUnlikePost,
+  apiUpdateComment,
+  apiUpdatePost,
+  apiUpdateUser,
+} from "@/lib/api/client";
 
 // Layout components
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
@@ -21,7 +36,7 @@ import { RightSidebar } from "@/components/layout/RightSidebar";
 // Feed components
 import { StoriesBar } from "@/components/feed/StoriesBar";
 import { CreatePostComposer } from "@/components/feed/CreatePostComposer";
-import { CreatePostModal } from "@/components/feed/CreatePostModal";
+import { CreatePostModal, PostFormPayload } from "@/components/feed/CreatePostModal";
 import { PostCard } from "@/components/feed/PostCard";
 import { ExpressInterestModal } from "@/components/feed/ExpressInterestModal";
 
@@ -38,6 +53,27 @@ import { MessagesView } from "@/components/messages/MessagesView";
 import { NotificationsDrawer } from "@/components/notifications/NotificationsDrawer";
 import { AdminView } from "@/components/admin/AdminView";
 import { SettingsView } from "@/components/settings/SettingsView";
+
+const EMPTY_PROFILE: UserProfile = {
+  id: "",
+  userCode: "",
+  name: "Loading Researcher...",
+  handle: "@researcher",
+  avatar:
+    "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=240&auto=format&fit=crop&q=80",
+  role: "Research Contributor",
+  institution: "PROBLEMTRACE Commons",
+  bio: "",
+  location: "Global Commons",
+  github: "",
+  linkedin: "",
+  skills: [],
+  followersCount: 0,
+  followingCount: 0,
+  problemsCount: 0,
+  projectsCount: 0,
+  solutionsCount: 0,
+};
 
 function MainApp() {
   const { showToast } = useToast();
@@ -66,124 +102,260 @@ function MainApp() {
 
   // Modals
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<PostItem | null>(null);
   const [interestPost, setInterestPost] = useState<PostItem | null>(null);
 
-  // User Profile State (Persistent in localStorage)
-  const [profile, setProfile] = useState<UserProfile>(initialProfile);
+  // User Profile & Posts State (Backed by JSON API)
+  const [profile, setProfile] = useState<UserProfile>(EMPTY_PROFILE);
+  const [posts, setPosts] = useState<PostItem[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
-  // Posts State (Persistent in localStorage)
-  const [posts, setPosts] = useState<PostItem[]>(mockPosts);
-
-  // Initialize and load from localStorage
+  // Load users & hydrated posts from JSON API routes
   useEffect(() => {
-    try {
-      const storedProfile = localStorage.getItem("problemtrace_user_profile");
-      if (storedProfile) {
-        setProfile(JSON.parse(storedProfile));
-      }
-      const storedPosts = localStorage.getItem("problemtrace_feed_posts");
-      if (storedPosts) {
-        const parsed = JSON.parse(storedPosts);
-        if (Array.isArray(parsed) && parsed.length >= mockPosts.length) {
-          setPosts(parsed);
+    let active = true;
+
+    async function loadInitialData() {
+      try {
+        setIsLoadingData(true);
+        const users = await apiGetUsers();
+        const primaryUser =
+          users.find((u) => u.userCode === "USR-000001") || users[0];
+
+        if (!active) return;
+
+        if (primaryUser) {
+          setProfile(primaryUser);
+          const loadedPosts = await apiGetPosts(primaryUser.id);
+          if (active) setPosts(loadedPosts);
         } else {
-          const userCreated = Array.isArray(parsed) ? parsed.filter((p: any) => !p.id.startsWith("post-")) : [];
-          const merged = [...userCreated, ...mockPosts];
-          setPosts(merged);
-          localStorage.setItem("problemtrace_feed_posts", JSON.stringify(merged));
+          const loadedPosts = await apiGetPosts();
+          if (active) setPosts(loadedPosts);
         }
-      } else {
-        localStorage.setItem("problemtrace_feed_posts", JSON.stringify(mockPosts));
+      } catch (err) {
+        console.error("Failed to load data from API:", err);
+        if (active) {
+          showToast("Could not load data from JSON storage API", "error");
+        }
+      } finally {
+        if (active) setIsLoadingData(false);
       }
-    } catch (e) {
-      console.warn("Could not read from localStorage", e);
     }
-  }, []);
 
-  // Save profile changes
-  const handleSaveProfile = (updated: UserProfile) => {
-    setProfile(updated);
-    try {
-      localStorage.setItem("problemtrace_user_profile", JSON.stringify(updated));
-    } catch (e) {
-      console.warn("Could not save profile to localStorage", e);
+    loadInitialData();
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
+
+  // Save profile changes via PATCH /api/users/[id]
+  const handleSaveProfile = async (updated: UserProfile) => {
+    if (!profile.id) {
+      showToast("No active user profile loaded", "error");
+      return;
     }
+    const savedUser = await apiUpdateUser(profile.id, updated);
+    setProfile(savedUser);
+    const refreshedPosts = await apiGetPosts(savedUser.id);
+    setPosts(refreshedPosts);
   };
 
-  // Helper to persist posts
-  const persistPosts = (updated: PostItem[]) => {
-    setPosts(updated);
-    try {
-      localStorage.setItem("problemtrace_feed_posts", JSON.stringify(updated));
-    } catch (e) {
-      console.warn("Could not save posts to localStorage", e);
+  // Add new post via POST /api/posts
+  const handleAddPost = async (payload: PostFormPayload) => {
+    if (!profile.id) {
+      throw new Error("Active user profile is required to create a post");
     }
-  };
-
-  // Add new post
-  const handleAddPost = (newPost: PostItem) => {
-    const updated = [newPost, ...posts];
-    persistPosts(updated);
+    const created = await apiCreatePost({
+      ...payload,
+      authorId: profile.id,
+    });
+    setPosts((prev) => [created, ...prev]);
     setProfile((prev) => ({
       ...prev,
-      problemsCount: prev.problemsCount + 1,
+      problemsCount: (prev.problemsCount || 0) + 1,
     }));
+    showToast("Problem post published!", "success");
   };
 
-  // Toggle Like on post
-  const handleToggleLike = (postId: string) => {
-    const updated = posts.map((p) => {
-      if (p.id === postId) {
-        const nextLiked = !p.isLiked;
-        return {
-          ...p,
-          isLiked: nextLiked,
-          likesCount: nextLiked ? p.likesCount + 1 : Math.max(0, p.likesCount - 1),
-        };
-      }
-      return p;
+  // Update existing post via PATCH /api/posts/[id]
+  const handleUpdatePost = async (postId: string, payload: PostFormPayload) => {
+    const updated = await apiUpdatePost(postId, {
+      ...payload,
+      viewerUserId: profile.id || undefined,
     });
-    persistPosts(updated);
+    setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+    showToast("Problem post updated!", "success");
   };
 
-  // Toggle Save on post
-  const handleToggleSave = (postId: string) => {
-    const updated = posts.map((p) => {
-      if (p.id === postId) {
-        const nextSaved = !p.isSaved;
-        showToast(
-          nextSaved ? "Saved to your research notebook" : "Removed from saved",
-          "info"
-        );
-        return { ...p, isSaved: nextSaved };
+  // Delete post via DELETE /api/posts/[id]
+  const handleDeletePost = async (postId: string) => {
+    try {
+      const target = posts.find((p) => p.id === postId);
+      await apiDeletePost(postId);
+      setPosts((prev) => prev.filter((p) => p.id !== postId));
+      if (target && target.authorId === profile.id) {
+        setProfile((prev) => ({
+          ...prev,
+          problemsCount: Math.max(0, (prev.problemsCount || 0) - 1),
+        }));
       }
-      return p;
-    });
-    persistPosts(updated);
+      showToast("Problem post deleted", "info");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to delete post", "error");
+    }
   };
 
-  // Add Comment on post
-  const handleAddComment = (postId: string, commentText: string) => {
-    const updated = posts.map((p) => {
-      if (p.id === postId) {
-        const newComment = {
-          id: `c-${Date.now()}`,
-          author: profile.name,
-          handle: profile.handle,
-          avatar: profile.avatar,
-          role: profile.role,
-          text: commentText,
-          timestamp: "Just now",
-          likes: 0,
-        };
-        return {
-          ...p,
-          comments: [newComment, ...p.comments],
-        };
+  // Toggle Like via POST /api/likes or DELETE /api/likes
+  const handleToggleLike = async (postId: string) => {
+    if (!profile.id) return;
+    const target = posts.find((p) => p.id === postId);
+    if (!target) return;
+
+    const wasLiked = target.isLiked;
+    setPosts((prev) =>
+      prev.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              isLiked: !wasLiked,
+              likesCount: !wasLiked
+                ? p.likesCount + 1
+                : Math.max(0, p.likesCount - 1),
+            }
+          : p
+      )
+    );
+
+    try {
+      const result = wasLiked
+        ? await apiUnlikePost(postId, profile.id)
+        : await apiLikePost(postId, profile.id);
+
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? { ...p, isLiked: !wasLiked, likesCount: result.likesCount }
+            : p
+        )
+      );
+    } catch (err) {
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? { ...p, isLiked: wasLiked, likesCount: target.likesCount }
+            : p
+        )
+      );
+      showToast(err instanceof Error ? err.message : "Failed to update like", "error");
+    }
+  };
+
+  // Toggle Bookmark via POST /api/bookmarks or DELETE /api/bookmarks
+  const handleToggleSave = async (postId: string) => {
+    if (!profile.id) return;
+    const target = posts.find((p) => p.id === postId);
+    if (!target) return;
+
+    const wasSaved = target.isSaved;
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, isSaved: !wasSaved } : p))
+    );
+
+    try {
+      if (wasSaved) {
+        await apiRemoveBookmark(postId, profile.id);
+      } else {
+        await apiSaveBookmark(postId, profile.id);
       }
-      return p;
+      showToast(
+        !wasSaved ? "Saved to your research notebook" : "Removed from saved",
+        "info"
+      );
+    } catch (err) {
+      setPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, isSaved: wasSaved } : p))
+      );
+      showToast(err instanceof Error ? err.message : "Failed to update bookmark", "error");
+    }
+  };
+
+  // Add Comment via POST /api/comments
+  const handleAddComment = async (postId: string, commentText: string) => {
+    if (!profile.id) {
+      throw new Error("Active user profile is required to comment");
+    }
+    const created = await apiCreateComment({
+      postId,
+      authorId: profile.id,
+      text: commentText,
     });
-    persistPosts(updated);
+    setPosts((prev) =>
+      prev.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [created, ...p.comments],
+              commentsCount: p.comments.length + 1,
+            }
+          : p
+      )
+    );
+  };
+
+  // Edit Comment via PATCH /api/comments/[id]
+  const handleEditComment = async (
+    postId: string,
+    commentId: string,
+    commentText: string
+  ) => {
+    try {
+      const updated = await apiUpdateComment(commentId, { text: commentText });
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                comments: p.comments.map((c) =>
+                  c.id === commentId ? updated : c
+                ),
+              }
+            : p
+        )
+      );
+      showToast("Comment updated", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to update comment", "error");
+    }
+  };
+
+  // Delete Comment via DELETE /api/comments/[id]
+  const handleDeleteComment = async (postId: string, commentId: string) => {
+    try {
+      await apiDeleteComment(commentId);
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                comments: p.comments.filter((c) => c.id !== commentId),
+                commentsCount: Math.max(0, p.comments.length - 1),
+              }
+            : p
+        )
+      );
+      showToast("Comment deleted", "info");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to delete comment", "error");
+    }
+  };
+
+  const openCreateModal = () => {
+    setEditingPost(null);
+    setIsCreateOpen(true);
+  };
+
+  const openEditModal = (post: PostItem) => {
+    setEditingPost(post);
+    setIsCreateOpen(true);
   };
 
   const isFeedView = activeView === "home";
@@ -204,7 +376,7 @@ function MainApp() {
             setActiveView(v);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          openCreateModal={() => setIsCreateOpen(true)}
+          openCreateModal={openCreateModal}
           profile={profile}
           isExpanded={isSidebarExpanded}
           onToggleExpand={() => setIsSidebarExpanded((prev) => !prev)}
@@ -227,7 +399,7 @@ function MainApp() {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setIsCreateOpen(true)}
+            onClick={openCreateModal}
             className="p-1.5 text-slate-700 hover:text-slate-900"
           >
             <PlusSquare className="w-5 h-5" />
@@ -314,7 +486,7 @@ function MainApp() {
               <StoriesBar
                 stories={mockStories}
                 profile={profile}
-                openCreateModal={() => setIsCreateOpen(true)}
+                openCreateModal={openCreateModal}
                 onNavigateAction={(v) => {
                   setActiveView(v);
                   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -324,25 +496,39 @@ function MainApp() {
               {/* Inline Composer */}
               <CreatePostComposer
                 profile={profile}
-                onClick={() => setIsCreateOpen(true)}
+                onClick={openCreateModal}
               />
 
               {/* Feed Stream */}
               <div className="space-y-6">
-                {posts.map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    onExpressInterest={(p) => setInterestPost(p)}
-                    onNavigateAction={(v) => {
-                      setActiveView(v);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    onToggleLike={handleToggleLike}
-                    onToggleSave={handleToggleSave}
-                    onAddComment={handleAddComment}
-                  />
-                ))}
+                {isLoadingData ? (
+                  <div className="bg-white rounded-2xl border border-slate-200/90 p-10 text-center text-xs text-slate-500">
+                    Loading problem feed...
+                  </div>
+                ) : posts.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-slate-200/90 p-10 text-center text-xs text-slate-500">
+                    No problem posts yet. Click &quot;Create Post&quot; to publish the first one.
+                  </div>
+                ) : (
+                  posts.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      onExpressInterest={(p) => setInterestPost(p)}
+                      onNavigateAction={(v) => {
+                        setActiveView(v);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      onToggleLike={handleToggleLike}
+                      onToggleSave={handleToggleSave}
+                      onAddComment={handleAddComment}
+                      onEditPost={openEditModal}
+                      onDeletePost={handleDeletePost}
+                      onEditComment={handleEditComment}
+                      onDeleteComment={handleDeleteComment}
+                    />
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -359,6 +545,10 @@ function MainApp() {
               onToggleLike={handleToggleLike}
               onToggleSave={handleToggleSave}
               onAddComment={handleAddComment}
+              onEditComment={handleEditComment}
+              onDeleteComment={handleDeleteComment}
+              onEditPost={openEditModal}
+              onDeletePost={handleDeletePost}
             />
           )}
 
@@ -366,7 +556,7 @@ function MainApp() {
           {activeView === "problems" && (
             <ProblemsView
               posts={posts}
-              onOpenCreate={() => setIsCreateOpen(true)}
+              onOpenCreate={openCreateModal}
               onExpressInterest={(p) => setInterestPost(p)}
               onNavigateAction={(v) => {
                 setActiveView(v);
@@ -475,6 +665,10 @@ function MainApp() {
                         onToggleLike={handleToggleLike}
                         onToggleSave={handleToggleSave}
                         onAddComment={handleAddComment}
+                        onEditPost={openEditModal}
+                        onDeletePost={handleDeletePost}
+                        onEditComment={handleEditComment}
+                        onDeleteComment={handleDeleteComment}
                       />
                     ))
                 )}
@@ -531,9 +725,14 @@ function MainApp() {
       {/* Global Modals */}
       <CreatePostModal
         isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
+        onClose={() => {
+          setIsCreateOpen(false);
+          setEditingPost(null);
+        }}
         profile={profile}
         onAddPost={handleAddPost}
+        editingPost={editingPost}
+        onUpdatePost={handleUpdatePost}
       />
 
       <ExpressInterestModal

@@ -21,7 +21,7 @@ import { EditProfileModal } from "./EditProfileModal";
 interface ProfileViewProps {
   profile: UserProfile;
   posts: PostItem[];
-  onSaveProfile: (updated: UserProfile) => void;
+  onSaveProfile: (updated: UserProfile) => Promise<void> | void;
   onSelectPost: (post: PostItem) => void;
   onNavigateAction: (view: string) => void;
 }
@@ -37,7 +37,10 @@ export function ProfileView({
   const [activeTab, setActiveTab] = useState<"posts" | "projects" | "showcases" | "saved">("posts");
 
   const myPosts = posts.filter(
-    (p) => p.author.handle === profile.handle || p.author.name === profile.name
+    (p) =>
+      (profile.id && p.authorId === profile.id) ||
+      p.author.handle === profile.handle ||
+      p.author.name === profile.name
   );
   const savedPosts = posts.filter((p) => p.isSaved);
 
@@ -103,6 +106,11 @@ export function ProfileView({
                 </div>
                 <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
                   {profile.handle} · <span className="text-teal-700">{profile.role}</span>
+                  {profile.userCode && (
+                    <span className="ml-2 text-[10px] font-semibold text-slate-400">
+                      ({profile.userCode})
+                    </span>
+                  )}
                 </p>
                 <p className="text-xs text-slate-600 font-medium">
                   {profile.institution}

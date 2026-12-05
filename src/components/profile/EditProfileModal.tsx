@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Check, Upload, User, Globe, MapPin, Tag } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import { UserProfile } from "@/types";
@@ -10,7 +10,7 @@ interface EditProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   profile: UserProfile;
-  onSaveProfile: (updated: UserProfile) => void;
+  onSaveProfile: (updated: UserProfile) => Promise<void> | void;
 }
 
 export function EditProfileModal({
@@ -31,6 +31,21 @@ export function EditProfileModal({
   const [linkedin, setLinkedin] = useState(profile.linkedin);
   const [skillsText, setSkillsText] = useState(profile.skills.join(", "));
   const [avatar, setAvatar] = useState(profile.avatar);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setName(profile.name);
+    setHandle(profile.handle);
+    setRole(profile.role);
+    setInstitution(profile.institution);
+    setBio(profile.bio);
+    setLocation(profile.location);
+    setGithub(profile.github);
+    setLinkedin(profile.linkedin);
+    setSkillsText(profile.skills.join(", "));
+    setAvatar(profile.avatar);
+  }, [isOpen, profile]);
 
   if (!isOpen) return null;
 
@@ -41,7 +56,7 @@ export function EditProfileModal({
     "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&auto=format&fit=crop&q=80",
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const parsedSkills = skillsText
@@ -63,9 +78,16 @@ export function EditProfileModal({
       avatar,
     };
 
-    onSaveProfile(updated);
-    showToast("Profile updated and saved to local storage!", "success");
-    onClose();
+    try {
+      setIsSaving(true);
+      await onSaveProfile(updated);
+      showToast("Profile updated!", "success");
+      onClose();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to update profile", "error");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -235,9 +257,10 @@ export function EditProfileModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold transition shadow-sm"
             >
-              Save Profile
+              {isSaving ? "Saving..." : "Save Profile"}
             </button>
           </div>
         </form>

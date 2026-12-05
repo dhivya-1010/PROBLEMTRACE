@@ -1,0 +1,492 @@
+[
+  {
+    "id": "f518ac53-f266-449a-9376-937ebd77368b",
+    "authorId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "category": "Semiconductors · Green Chem",
+    "status": "Exploring",
+    "title": "ngfwwertyuiop",
+    "description": "hruhgg3bdd",
+    "image": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "Tidal Submerged Turbine Array",
+    "skills": [
+      "#ThermalDynamics",
+      "#PhaseChangeMaterials"
+    ],
+    "constraints": [
+      {
+        "label": "Target Duration",
+        "value": "72 Hours"
+      },
+      {
+        "label": "Max Unit Cost",
+        "value": "< $35"
+      },
+      {
+        "label": "Ambient Temp",
+        "value": "-10°C to +48°C"
+      }
+    ],
+    "cdevMatch": {
+      "score": 93,
+      "reference": "Historical CDEV Library Candidate",
+      "targetId": "cdev"
+    },
+    "location": "Delft, Netherlands · Global Commons",
+    "createdAt": "2026-12-05T09:20:23.670Z",
+    "updatedAt": "2026-12-05T09:21:23.110Z"
+  },
+  {
+    "id": "e2012316-27c4-4119-8310-ac353f492794",
+    "authorId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "category": "Energy Storage · Healthcare",
+    "status": "Open",
+    "title": "Low-Cost Thermal Storage for Off-Grid Clinics",
+    "description": "We are developing a 100% passive vaccine storage vault capable of sustaining 2°C to 8°C internal temperature for 72+ continuous hours under 45°C ambient heat. CDEV radar matched this with a 2019 aerospace phase-change thermal pack. Seeking mechanical & thermal engineers to test local bio-wax composite matrices.",
+    "image": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "Cross-sectional thermal finite-element analysis of PCM barrier and vacuum insulation matrix under 45°C boundary flux.",
+    "skills": [
+      "#ThermalDynamics",
+      "#PhaseChangeMaterials",
+      "#WHO-PQS",
+      "#CAD",
+      "#LowCostManufacturing"
+    ],
+    "constraints": [
+      {
+        "label": "Target Duration",
+        "value": "72 Hours",
+        "status": "ok"
+      },
+      {
+        "label": "Ambient Temp",
+        "value": "-5°C to 48°C",
+        "status": "ok"
+      },
+      {
+        "label": "Max Unit Cost",
+        "value": "< $45 USD",
+        "status": "warn"
+      },
+      {
+        "label": "Power Draw",
+        "value": "0 Watts (Passive)",
+        "status": "ok"
+      }
+    ],
+    "cdevMatch": {
+      "score": 94,
+      "reference": "Delft Aerospace PCM Pack (2019)",
+      "targetId": "cdev"
+    },
+    "location": "Delft, Netherlands · Global Field Sites",
+    "createdAt": "2026-12-05T07:04:36.939Z",
+    "updatedAt": "2026-12-05T07:04:36.939Z"
+  },
+  {
+    "id": "cd0aa2d6-19a3-4dcd-b756-6aaa8bd31b14",
+    "authorId": "394ac2d7-ead2-48d8-b3d4-c61e96d08c26",
+    "category": "CleanTech · Hydrogen",
+    "status": "Exploring",
+    "title": "Zero-Degradation Anion Exchange Membrane for Seawater Electrolyzers",
+    "description": "Direct seawater electrolysis creates catastrophic chloride oxidation (hypochlorite pitting) that destroys catalytic anode coatings within 200 operating hours. We are synthesizing a quaternized polysulfone membrane with selective sulfate-anion exclusion. Seeking electrochemists to test 1000h chronopotentiometry traces under industrial current densities.",
+    "image": "https://images.unsplash.com/photo-1509391365360-2e959784a276?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "Electrochemical impedance spectroscopy (EIS) Nyquist plot of functionalized ionomer under variable saline boundary conditions.",
+    "skills": [
+      "#GreenHydrogen",
+      "#MembraneScience",
+      "#Electrocatalysis",
+      "#Chronopotentiometry",
+      "#CleanTech"
+    ],
+    "constraints": [
+      {
+        "label": "Chloride Overpotential",
+        "value": "> 480 mV",
+        "status": "ok"
+      },
+      {
+        "label": "Operating Life",
+        "value": "> 5,000 Hours",
+        "status": "ok"
+      },
+      {
+        "label": "Energy Efficiency",
+        "value": "> 74% LHV",
+        "status": "warn"
+      },
+      {
+        "label": "Noble Metal Load",
+        "value": "< 0.1 mg/cm²",
+        "status": "ok"
+      }
+    ],
+    "cdevMatch": {
+      "score": 88,
+      "reference": "PEM Fuel Cell Fluoropolymer Barrier (2020)",
+      "targetId": "cdev"
+    },
+    "location": "London, UK · Aberdeen Offshore",
+    "createdAt": "2026-12-05T06:04:36.939Z",
+    "updatedAt": "2026-12-05T06:04:36.939Z"
+  },
+  {
+    "id": "cd72c18a-01dd-4416-b6a5-10ae0f45d103",
+    "authorId": "b1cab91d-9aff-470c-bb5e-f120ea5706fb",
+    "category": "Marine · Robotics",
+    "status": "Exploring",
+    "title": "Predictive Maintenance for Tidal Turbines Without Submerged Sensors",
+    "description": "Submerged tidal turbine gearboxes in high-salinity marine channels degrade rapidly. Saltwater destroys contact strain gauges within 6 months. We need to infer rotor cavitation and structural fatigue strictly through grid-side generator electrical frequency distortion and acoustic surface hydrophones.",
+    "image": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "Offshore tidal current array testbed in Orkney Islands. Wave energy spectra mapped against generator torque anomalies.",
+    "skills": [
+      "#DigitalTwin",
+      "#SignalProcessing",
+      "#MarineRobotics",
+      "#FFT",
+      "#PredictiveMaintenance"
+    ],
+    "constraints": [
+      {
+        "label": "Submerged Sensors",
+        "value": "0 allowed",
+        "status": "ok"
+      },
+      {
+        "label": "Detection Lead Time",
+        "value": "> 14 Days",
+        "status": "ok"
+      },
+      {
+        "label": "False Positive Rate",
+        "value": "< 1.5%",
+        "status": "warn"
+      }
+    ],
+    "cdevMatch": {
+      "score": 82,
+      "reference": "Vestas Wind Aero-Flutter Model (2018)",
+      "targetId": "cdev"
+    },
+    "location": "San Diego, CA & Orkney, UK",
+    "createdAt": "2026-12-05T04:04:36.939Z",
+    "updatedAt": "2026-12-05T04:04:36.939Z"
+  },
+  {
+    "id": "15d9bd90-8e2f-4f87-a7a6-74183712fa2f",
+    "authorId": "71b71435-25bc-4273-ab3d-89ac0de6877a",
+    "category": "Biomedical · Neurotech",
+    "status": "Open",
+    "title": "Non-Invasive Intracranial Pressure Monitoring via Transorbital Ultrasound",
+    "description": "Current traumatic brain injury (TBI) intracranial pressure (ICP) tracking requires surgical burr-hole skull trephination with an 8% nosocomial infection hazard. We are adapting phased-array acoustic beamforming to monitor optic nerve sheath diameter (ONSD) pulsation passively with 0.1mm acoustic resolution through the closed eyelid.",
+    "image": "https://images.unsplash.com/photo-1576086213369-97a306d36557?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "B-mode transorbital ultrasound sonogram isolating retrobulbar optic nerve sheath pulsation waveforms.",
+    "skills": [
+      "#Neurotech",
+      "#AcousticBeamforming",
+      "#BiomedicalOptics",
+      "#ISO14971",
+      "#NonInvasiveICP"
+    ],
+    "constraints": [
+      {
+        "label": "Measurement Drift",
+        "value": "< 1.0 mmHg/24h",
+        "status": "ok"
+      },
+      {
+        "label": "Acoustic Power",
+        "value": "< 720 mW/cm² (FDA)",
+        "status": "ok"
+      },
+      {
+        "label": "Temporal Resolution",
+        "value": "> 60 Hz",
+        "status": "ok"
+      },
+      {
+        "label": "Operator Training",
+        "value": "< 15 Mins",
+        "status": "warn"
+      }
+    ],
+    "cdevMatch": {
+      "score": 92,
+      "reference": "Ophthalmic Doppler Flow Velocimetry (2016)",
+      "targetId": "cdev"
+    },
+    "location": "Oxford, UK · John Radcliffe Hospital",
+    "createdAt": "2026-12-05T03:04:36.939Z",
+    "updatedAt": "2026-12-05T03:04:36.939Z"
+  },
+  {
+    "id": "0cc4d480-961f-490f-9f93-16b675ca540f",
+    "authorId": "bc81b34d-8f26-4caa-91f0-cf492382437a",
+    "category": "Energy Storage · CleanTech",
+    "status": "In Validation",
+    "title": "Sub-Ambient Passive Radiative Sky Cooling Film for Desert PV Farms",
+    "description": "Solar modules installed in hyper-arid desert zones lose 0.45% conversion yield per °C rise above 25°C, frequently sustaining 68°C mid-day operating peaks. We synthesized a micro-porous silica-PDMS polymeric film that emits strongly in the 8-13μm atmospheric window, dropping panel surface temperature by 9.4°C under 1000 W/m² peak desert insolation.",
+    "image": "https://images.unsplash.com/photo-1508873696983-2df5293cb325?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "FTIR hemispherical emissivity spectrum showing 94.6% selective emission inside the sky transparency band.",
+    "skills": [
+      "#RadiativeCooling",
+      "#SolarEnergy",
+      "#Microcomposites",
+      "#AtmosphericOptics",
+      "#CleanEnergy"
+    ],
+    "constraints": [
+      {
+        "label": "Sky Window Emissivity",
+        "value": "> 0.94",
+        "status": "ok"
+      },
+      {
+        "label": "Solar Transmittance",
+        "value": "> 91%",
+        "status": "ok"
+      },
+      {
+        "label": "Temperature Drop",
+        "value": "-9.4°C Noon",
+        "status": "ok"
+      },
+      {
+        "label": "Sand Abrasion Durability",
+        "value": "> 8 Years",
+        "status": "warn"
+      }
+    ],
+    "cdevMatch": {
+      "score": 85,
+      "reference": "Deep-Space Satellite Thermal Radiator (2015)",
+      "targetId": "cdev"
+    },
+    "location": "Thuwal, Saudi Arabia",
+    "createdAt": "2026-12-05T01:04:36.939Z",
+    "updatedAt": "2026-12-05T01:04:36.939Z"
+  },
+  {
+    "id": "9bf4f65b-fe92-4f90-9ceb-6b33b2722b35",
+    "authorId": "450d6324-4233-439b-ba2d-cca16f5c853f",
+    "category": "Semiconductors · Green Chem",
+    "status": "In Validation",
+    "title": "Waterless Organic Residue Cleansing for 300mm Wafers",
+    "description": "Semiconductor foundries consume millions of gallons of ultrapure water daily just for photoresist stripping. Our team adapted an supercritical CO2 extraction technique originally developed for pharmaceutical decaffeination. Initial AFM scans show 0.02 particles/cm² residual defect density.",
+    "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "AFM topography scan of treated silicon surface showing sub-nanometer roughness after scCO2 treatment.",
+    "skills": [
+      "#Semiconductors",
+      "#SupercriticalFluids",
+      "#ZeroWater",
+      "#AtomicForceMicroscopy"
+    ],
+    "constraints": [
+      {
+        "label": "Water Usage",
+        "value": "0 Liters",
+        "status": "ok"
+      },
+      {
+        "label": "Throughput",
+        "value": "60 Wafers/hr",
+        "status": "ok"
+      },
+      {
+        "label": "Max Surface Temp",
+        "value": "< 75°C",
+        "status": "ok"
+      }
+    ],
+    "cdevMatch": {
+      "score": 76,
+      "reference": "Pharma Supercritical CO2 Extraction (2014)",
+      "targetId": "cdev"
+    },
+    "location": "Tokyo, Japan",
+    "createdAt": "2026-12-04T09:04:36.939Z",
+    "updatedAt": "2026-12-04T09:04:36.939Z"
+  },
+  {
+    "id": "4e61c44c-1fd6-49ea-bfd1-2111272e0a99",
+    "authorId": "4be1d0b1-6520-417d-9856-a699e095afb7",
+    "category": "Marine & Robotics",
+    "status": "Open",
+    "title": "Acoustic Cavitation Biofouling Defense for Deep Autonomous Gliders",
+    "description": "Autonomous underwater gliders deployed on 180-day ocean basin transects accumulate tubeworm and diatom biofilms, penalizing hydrodynamic lift-to-drag ratios by 42%. Toxic cuprous biocides are prohibited in marine preserves. We designed a 28kHz pulsed piezoceramic hull transducer that prevents settlement with under 320mW average electrical consumption.",
+    "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "Computational fluid dynamics (CFD) model of glider laminar boundary layer displacement under biofouling drag.",
+    "skills": [
+      "#AutonomousGliders",
+      "#AcousticCavitation",
+      "#Piezoelectric",
+      "#MarineRobotics",
+      "#CFD"
+    ],
+    "constraints": [
+      {
+        "label": "Average Power Budget",
+        "value": "< 320 mW",
+        "status": "ok"
+      },
+      {
+        "label": "Depth Rating",
+        "value": "> 2,500 Meters",
+        "status": "ok"
+      },
+      {
+        "label": "Biofilm Prevention",
+        "value": "> 95%",
+        "status": "ok"
+      },
+      {
+        "label": "Acoustic Noise",
+        "value": "< 110 dB re 1μPa",
+        "status": "ok"
+      }
+    ],
+    "cdevMatch": {
+      "score": 79,
+      "reference": "Ultrasonic Phacoemulsification Transducer (2013)",
+      "targetId": "cdev"
+    },
+    "location": "Woods Hole, MA · North Atlantic",
+    "createdAt": "2026-12-04T09:04:36.939Z",
+    "updatedAt": "2026-12-04T09:04:36.939Z"
+  },
+  {
+    "id": "9ba2e6e8-cfde-4a1c-9d5d-7d4b7abb6f03",
+    "authorId": "bdfb418a-f048-4876-a133-605e47af8bbf",
+    "category": "Materials · Agriculture",
+    "status": "Solved",
+    "title": "Chitosan-Lignin Biodegradable Barrier for Fresh Produce",
+    "description": "Successfully validated! We replaced synthetic polyethylene wax coatings on citrus fruits with an ocean-sourced chitosan + upcycled lignin nanocomposite. Extended shelf life by 19 days under ambient sub-Saharan conditions with 100% soil biodegradability in 28 days.",
+    "image": "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "High-resolution SEM micrograph of cross-linked biopolymer coating resisting fungal hyphae penetration.",
+    "skills": [
+      "#Biomaterials",
+      "#FoodSecurity",
+      "#Chitosan",
+      "#Upcycling",
+      "#DegradablePackaging"
+    ],
+    "constraints": [
+      {
+        "label": "PFAS / Plastics",
+        "value": "0%",
+        "status": "ok"
+      },
+      {
+        "label": "Shelf Life Gain",
+        "value": "+19 Days",
+        "status": "ok"
+      },
+      {
+        "label": "Soil Decomposition",
+        "value": "28 Days",
+        "status": "ok"
+      }
+    ],
+    "cdevMatch": {
+      "score": 91,
+      "reference": "Chitosan Surgical Hemostatic Bandage (2017)",
+      "targetId": "cdev"
+    },
+    "location": "Singapore & Nairobi",
+    "createdAt": "2026-12-03T09:04:36.939Z",
+    "updatedAt": "2026-12-03T09:04:36.939Z"
+  },
+  {
+    "id": "37197f75-389f-4edd-b6d6-f267e3ea4e61",
+    "authorId": "7ffd906b-3e4e-439a-bc4d-902fc68faf93",
+    "category": "Semiconductors",
+    "status": "In Validation",
+    "title": "Phonon Heat Dissipation in Sub-2nm Gate-All-Around Nanosheets",
+    "description": "At the 2nm transistor node, phonon acoustic boundary scattering causes localized self-heating hotspots exceeding 125°C in silicon channels, triggering electro-migration breakdown. We adapted atomic layer deposition (ALD) of isotopically pure Boron Arsenide (BAs) films achieving 1,300 W/mK thermal conductivity directly at the gate dielectric interface.",
+    "image": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "Cross-sectional TEM of stacked nanosheet FET architecture illustrating 3.2nm conformal heat spreader layer.",
+    "skills": [
+      "#Semiconductors",
+      "#GateAllAround",
+      "#PhononScattering",
+      "#ALD",
+      "#ThermalDissipation"
+    ],
+    "constraints": [
+      {
+        "label": "Max Channel Temp",
+        "value": "< 85°C",
+        "status": "ok"
+      },
+      {
+        "label": "Film Thickness",
+        "value": "< 4.0 nm",
+        "status": "ok"
+      },
+      {
+        "label": "Gate Parasitic C",
+        "value": "< 1.5%",
+        "status": "ok"
+      },
+      {
+        "label": "Conformal Step Coverage",
+        "value": "> 98%",
+        "status": "warn"
+      }
+    ],
+    "cdevMatch": {
+      "score": 83,
+      "reference": "Diamond Heat Spreaders for GaN Amplifiers (2017)",
+      "targetId": "cdev"
+    },
+    "location": "Leuven, Belgium",
+    "createdAt": "2026-12-03T09:04:36.939Z",
+    "updatedAt": "2026-12-03T09:04:36.939Z"
+  },
+  {
+    "id": "11390862-bc7b-420f-a6fa-3f4816e2ab70",
+    "authorId": "d273bd61-457e-4a99-9c2c-ddd836698e92",
+    "category": "Materials & Ag · CleanTech",
+    "status": "Solved",
+    "title": "Accelerated Mineral Carbonation of Basalt Dust for Soil Remineralization",
+    "description": "Successfully proven across 42 hectares of smallholder maize farms: By milling ultra-mafic nickel and basalt mining tailings to 45μm particle size, soil moisture drives accelerated silicate weathering. Sequestered 0.42 tons of atmospheric CO2 permanently per ton of rock dust applied, while lifting crop yields by 18.6% through bioavailable magnesium and silica.",
+    "image": "https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1000&auto=format&fit=crop&q=80",
+    "imageCaption": "X-ray powder diffraction (XRD) proof trace documenting stable calcium-magnesium carbonate mineral precipitation.",
+    "skills": [
+      "#EnhancedWeathering",
+      "#CarbonRemoval",
+      "#SoilRemineralization",
+      "#XRD",
+      "#Geochemistry"
+    ],
+    "constraints": [
+      {
+        "label": "Permanence Guarantee",
+        "value": "> 1,000 Years",
+        "status": "ok"
+      },
+      {
+        "label": "CO2 Uptake Yield",
+        "value": "0.42 t CO2 / t rock",
+        "status": "ok"
+      },
+      {
+        "label": "Yield Increase",
+        "value": "+18.6%",
+        "status": "ok"
+      },
+      {
+        "label": "Heavy Metal Leaching",
+        "value": "0.0 ppm (WHO compliant)",
+        "status": "ok"
+      }
+    ],
+    "cdevMatch": {
+      "score": 96,
+      "reference": "Peridotite Carbon Mineralization Kinetics (2019)",
+      "targetId": "cdev"
+    },
+    "location": "Nairobi & Rift Valley, Kenya",
+    "createdAt": "2026-12-02T09:04:36.939Z",
+    "updatedAt": "2026-12-02T09:04:36.939Z"
+  }
+]

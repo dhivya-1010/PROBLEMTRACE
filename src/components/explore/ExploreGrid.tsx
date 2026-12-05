@@ -26,7 +26,11 @@ interface ExploreGridProps {
   onNavigateAction: (view: string) => void;
   onToggleLike: (postId: string) => void;
   onToggleSave: (postId: string) => void;
-  onAddComment: (postId: string, comment: string) => void;
+  onAddComment: (postId: string, comment: string) => Promise<void> | void;
+  onEditComment?: (postId: string, commentId: string, comment: string) => Promise<void> | void;
+  onDeleteComment?: (postId: string, commentId: string) => Promise<void> | void;
+  onEditPost?: (post: PostItem) => void;
+  onDeletePost?: (postId: string) => Promise<void> | void;
 }
 
 interface ExploreCardProps {
@@ -125,7 +129,7 @@ function ExploreCard({
             </div>
             <div className="flex items-center gap-1.5">
               <MessageCircle className="w-4 h-4 fill-white text-white" />
-              <span>{post.commentsCount + post.comments.length}</span>
+              <span>{post.comments.length}</span>
             </div>
           </div>
           <span className="text-xs text-teal-300 flex items-center gap-1 font-semibold mt-1 bg-white/10 px-3 py-1 rounded-full backdrop-blur-xs">
@@ -276,7 +280,7 @@ function ExploreCard({
             className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>{post.commentsCount + post.comments.length}</span>
+            <span>{post.comments.length}</span>
           </button>
 
           {/* Bookmark Button */}
@@ -320,10 +324,19 @@ export function ExploreGrid({
   onToggleLike,
   onToggleSave,
   onAddComment,
+  onEditComment,
+  onDeleteComment,
+  onEditPost,
+  onDeletePost,
 }: ExploreGridProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedPost, setSelectedPost] = useState<PostItem | null>(null);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+
+  const selectedPost = useMemo(
+    () => posts.find((p) => p.id === selectedPostId) || null,
+    [posts, selectedPostId]
+  );
 
   // Responsive Masonry column count: 1 on mobile, 2 on tablet, 3 on desktop
   const [columnCount, setColumnCount] = useState(3);
@@ -431,7 +444,7 @@ export function ExploreGrid({
               <ExploreCard
                 key={post.id}
                 post={post}
-                onSelectPost={setSelectedPost}
+                onSelectPost={(p) => setSelectedPostId(p.id)}
                 onExpressInterest={onExpressInterest}
                 onNavigateAction={onNavigateAction}
                 onToggleLike={onToggleLike}
@@ -452,12 +465,16 @@ export function ExploreGrid({
       {/* Post Detail Modal */}
       <PostDetailModal
         post={selectedPost}
-        onClose={() => setSelectedPost(null)}
+        onClose={() => setSelectedPostId(null)}
         onExpressInterest={onExpressInterest}
         onNavigateAction={onNavigateAction}
         onToggleLike={onToggleLike}
         onToggleSave={onToggleSave}
         onAddComment={onAddComment}
+        onEditComment={onEditComment}
+        onDeleteComment={onDeleteComment}
+        onEditPost={onEditPost}
+        onDeletePost={onDeletePost}
       />
     </div>
   );

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "4f709ba9-bddd-482c-b01e-dc25ecc3aea0",
+    "postId": "e2012316-27c4-4119-8310-ac353f492794",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "e21f0666-73ce-4e4a-8400-351bb14e7097",
+    "postId": "cd0aa2d6-19a3-4dcd-b756-6aaa8bd31b14",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "24e1da9f-0c2b-4698-a9eb-2c4f7bc9edee",
+    "postId": "0cc4d480-961f-490f-9f93-16b675ca540f",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "ff4625d5-a267-4377-a32f-c7449966a216",
+    "postId": "9bf4f65b-fe92-4f90-9ceb-6b33b2722b35",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "8f8155a3-3f0e-4d6a-b21f-ebf03ce94e40",
+    "postId": "9ba2e6e8-cfde-4a1c-9d5d-7d4b7abb6f03",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "4dd20c26-ea1f-49b7-b8de-853e2d28ccde",
+    "postId": "37197f75-389f-4edd-b6d6-f267e3ea4e61",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  },
+  {
+    "id": "b2d5bd2c-d03c-4078-bbb0-9ee043c41226",
+    "postId": "11390862-bc7b-420f-a6fa-3f4816e2ab70",
+    "userId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "createdAt": "2026-12-05T08:04:36.939Z"
+  }
+]
