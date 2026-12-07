@@ -19,6 +19,8 @@ import {
   BookOpen,
   ShieldCheck,
   Sparkles,
+  LogIn,
+  LogOut,
 } from "lucide-react";
 import { UserProfile } from "@/types";
 
@@ -31,6 +33,9 @@ interface LeftSidebarProps {
   unreadMessages?: number;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
+  isAuthenticated?: boolean;
+  onSignOut?: () => void;
+  onSignIn?: () => void;
 }
 
 export function LeftSidebar({
@@ -42,6 +47,9 @@ export function LeftSidebar({
   unreadMessages = 2,
   isExpanded = false,
   onToggleExpand,
+  isAuthenticated = false,
+  onSignOut,
+  onSignIn,
 }: LeftSidebarProps) {
   // Primary navigation items
   const primaryNav = [
@@ -259,44 +267,95 @@ export function LeftSidebar({
         </div>
       </div>
 
-      {/* 5. User Mini Profile at Bottom */}
-      <div className="mt-auto pt-2.5 border-t border-slate-200/60 shrink-0">
-        <div
-          onClick={(e) => {
-            e.stopPropagation();
-            setActiveView("profile");
-          }}
-          title={`${profile.name} (${profile.handle})`}
-          role="button"
-          tabIndex={0}
-          aria-label="View User Profile"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              setActiveView("profile");
-            }
-          }}
-          className="w-full h-11 flex items-center rounded-xl hover:bg-white/80 cursor-pointer transition-all overflow-hidden focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:outline-hidden"
-        >
-          <div className="w-[48px] h-11 shrink-0 flex items-center justify-center">
-            <img
-              src={profile.avatar}
-              alt={profile.name}
-              className="w-7 h-7 rounded-full object-cover ring-2 ring-teal-500/30 hover:ring-teal-500/60 transition"
-            />
-          </div>
-          <div
-            className={`flex-1 min-w-0 pr-2 transition-all duration-200 delay-50 overflow-hidden whitespace-nowrap ${
-              isExpanded
-                ? "opacity-100 translate-x-0"
-                : "opacity-0 -translate-x-2 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0"
-            }`}
+      {/* 5. User Mini Profile / Auth Action at Bottom */}
+      <div className="mt-auto pt-2.5 border-t border-slate-200/60 shrink-0 space-y-1">
+        {isAuthenticated ? (
+          <>
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveView("profile");
+              }}
+              title={`${profile.name} (${profile.handle})`}
+              role="button"
+              tabIndex={0}
+              aria-label="View User Profile"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  setActiveView("profile");
+                }
+              }}
+              className="w-full h-11 flex items-center rounded-xl hover:bg-white/80 cursor-pointer transition-all overflow-hidden focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:outline-hidden"
+            >
+              <div className="w-[48px] h-11 shrink-0 flex items-center justify-center">
+                <img
+                  src={profile.avatar}
+                  alt={profile.name}
+                  className="w-7 h-7 rounded-full object-cover ring-2 ring-teal-500/30 hover:ring-teal-500/60 transition"
+                />
+              </div>
+              <div
+                className={`flex-1 min-w-0 pr-2 transition-all duration-200 delay-50 overflow-hidden whitespace-nowrap ${
+                  isExpanded
+                    ? "opacity-100 translate-x-0"
+                    : "opacity-0 -translate-x-2 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0"
+                }`}
+              >
+                <p className="text-xs font-bold text-slate-900 truncate">
+                  {profile.name}
+                </p>
+                <p className="text-[10px] text-slate-500 truncate">{profile.handle}</p>
+              </div>
+            </div>
+            {onSignOut && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSignOut();
+                }}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="w-full h-9 flex items-center rounded-xl text-xs text-rose-600 hover:bg-rose-50 transition-all overflow-hidden"
+              >
+                <div className="w-[48px] h-9 shrink-0 flex items-center justify-center">
+                  <LogOut className="w-4 h-4" />
+                </div>
+                <span
+                  className={`transition-all duration-200 delay-50 whitespace-nowrap overflow-hidden font-semibold ${
+                    isExpanded
+                      ? "opacity-100 translate-x-0"
+                      : "opacity-0 -translate-x-2 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0"
+                  }`}
+                >
+                  Sign Out
+                </span>
+              </button>
+            )}
+          </>
+        ) : (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onSignIn?.();
+            }}
+            title="Sign In"
+            aria-label="Sign In"
+            className="w-full h-10 flex items-center rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all overflow-hidden"
           >
-            <p className="text-xs font-bold text-slate-900 truncate">
-              {profile.name}
-            </p>
-            <p className="text-[10px] text-slate-500 truncate">{profile.handle}</p>
-          </div>
-        </div>
+            <div className="w-[48px] h-10 shrink-0 flex items-center justify-center">
+              <LogIn className="w-4 h-4 text-teal-400" />
+            </div>
+            <span
+              className={`transition-all duration-200 delay-50 whitespace-nowrap overflow-hidden ${
+                isExpanded
+                  ? "opacity-100 translate-x-0"
+                  : "opacity-0 -translate-x-2 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0"
+              }`}
+            >
+              Sign In
+            </span>
+          </button>
+        )}
       </div>
     </aside>
   );

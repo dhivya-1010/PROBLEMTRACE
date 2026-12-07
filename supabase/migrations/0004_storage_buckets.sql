@@ -31,6 +31,10 @@ CREATE POLICY "avatars_owner_update"
   USING (
     bucket_id = 'avatars'
     AND (storage.foldername(name))[1] = auth.uid()::text
+  )
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND (storage.foldername(name))[1] = auth.uid()::text
   );
 
 DROP POLICY IF EXISTS "avatars_owner_delete" ON storage.objects;
@@ -57,6 +61,19 @@ CREATE POLICY "post_media_owner_insert"
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
 
+DROP POLICY IF EXISTS "post_media_owner_update" ON storage.objects;
+CREATE POLICY "post_media_owner_update"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'post-media'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  )
+  WITH CHECK (
+    bucket_id = 'post-media'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
 DROP POLICY IF EXISTS "post_media_owner_delete" ON storage.objects;
 CREATE POLICY "post_media_owner_delete"
   ON storage.objects FOR DELETE
@@ -71,12 +88,28 @@ DROP POLICY IF EXISTS "project_files_auth_read" ON storage.objects;
 CREATE POLICY "project_files_auth_read"
   ON storage.objects FOR SELECT
   TO authenticated
-  USING (bucket_id = 'project-files');
+  USING (
+    bucket_id = 'project-files'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
 
 DROP POLICY IF EXISTS "project_files_owner_insert" ON storage.objects;
 CREATE POLICY "project_files_owner_insert"
   ON storage.objects FOR INSERT
   TO authenticated
+  WITH CHECK (
+    bucket_id = 'project-files'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+DROP POLICY IF EXISTS "project_files_owner_update" ON storage.objects;
+CREATE POLICY "project_files_owner_update"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'project-files'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  )
   WITH CHECK (
     bucket_id = 'project-files'
     AND (storage.foldername(name))[1] = auth.uid()::text
@@ -96,12 +129,28 @@ DROP POLICY IF EXISTS "evidence_artifacts_auth_read" ON storage.objects;
 CREATE POLICY "evidence_artifacts_auth_read"
   ON storage.objects FOR SELECT
   TO authenticated
-  USING (bucket_id = 'evidence-artifacts');
+  USING (
+    bucket_id = 'evidence-artifacts'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
 
 DROP POLICY IF EXISTS "evidence_artifacts_owner_insert" ON storage.objects;
 CREATE POLICY "evidence_artifacts_owner_insert"
   ON storage.objects FOR INSERT
   TO authenticated
+  WITH CHECK (
+    bucket_id = 'evidence-artifacts'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+DROP POLICY IF EXISTS "evidence_artifacts_owner_update" ON storage.objects;
+CREATE POLICY "evidence_artifacts_owner_update"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'evidence-artifacts'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+  )
   WITH CHECK (
     bucket_id = 'evidence-artifacts'
     AND (storage.foldername(name))[1] = auth.uid()::text

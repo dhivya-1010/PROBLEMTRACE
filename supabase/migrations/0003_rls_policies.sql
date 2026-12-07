@@ -12,6 +12,13 @@ ALTER TABLE public.communities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_members ENABLE ROW LEVEL SECURITY;
 
 -- PROFILES
+-- Protect privileged fields (user_code, role, verified, id on update) via column-level privileges
+REVOKE INSERT, UPDATE ON public.profiles FROM anon, authenticated;
+GRANT INSERT (id, username, display_name, bio, avatar_url, institution, location, github_url, linkedin_url, skills, interests)
+  ON public.profiles TO authenticated;
+GRANT UPDATE (username, display_name, bio, avatar_url, institution, location, github_url, linkedin_url, skills, interests)
+  ON public.profiles TO authenticated;
+
 DROP POLICY IF EXISTS "profiles_select_public" ON public.profiles;
 CREATE POLICY "profiles_select_public"
   ON public.profiles FOR SELECT
@@ -34,7 +41,7 @@ CREATE POLICY "profiles_update_own"
 DROP POLICY IF EXISTS "posts_select_public" ON public.posts;
 CREATE POLICY "posts_select_public"
   ON public.posts FOR SELECT
-  USING (true);
+  USING (visibility = 'public' OR auth.uid() = author_id);
 
 DROP POLICY IF EXISTS "posts_insert_authenticated" ON public.posts;
 CREATE POLICY "posts_insert_authenticated"
@@ -59,13 +66,26 @@ CREATE POLICY "posts_delete_owner"
 DROP POLICY IF EXISTS "comments_select_public" ON public.comments;
 CREATE POLICY "comments_select_public"
   ON public.comments FOR SELECT
-  USING (true);
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_id
+        AND (p.visibility = 'public' OR p.author_id = auth.uid())
+    )
+  );
 
 DROP POLICY IF EXISTS "comments_insert_authenticated" ON public.comments;
 CREATE POLICY "comments_insert_authenticated"
   ON public.comments FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = author_id);
+  WITH CHECK (
+    auth.uid() = author_id
+    AND EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_id
+        AND (p.visibility = 'public' OR p.author_id = auth.uid())
+    )
+  );
 
 DROP POLICY IF EXISTS "comments_update_owner" ON public.comments;
 CREATE POLICY "comments_update_owner"
@@ -84,13 +104,26 @@ CREATE POLICY "comments_delete_owner"
 DROP POLICY IF EXISTS "likes_select_public" ON public.likes;
 CREATE POLICY "likes_select_public"
   ON public.likes FOR SELECT
-  USING (true);
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_id
+        AND (p.visibility = 'public' OR p.author_id = auth.uid())
+    )
+  );
 
 DROP POLICY IF EXISTS "likes_insert_own" ON public.likes;
 CREATE POLICY "likes_insert_own"
   ON public.likes FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK (
+    auth.uid() = user_id
+    AND EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_id
+        AND (p.visibility = 'public' OR p.author_id = auth.uid())
+    )
+  );
 
 DROP POLICY IF EXISTS "likes_delete_own" ON public.likes;
 CREATE POLICY "likes_delete_own"
@@ -109,7 +142,14 @@ DROP POLICY IF EXISTS "bookmarks_insert_own" ON public.bookmarks;
 CREATE POLICY "bookmarks_insert_own"
   ON public.bookmarks FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK (
+    auth.uid() = user_id
+    AND EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_id
+        AND (p.visibility = 'public' OR p.author_id = auth.uid())
+    )
+  );
 
 DROP POLICY IF EXISTS "bookmarks_delete_own" ON public.bookmarks;
 CREATE POLICY "bookmarks_delete_own"
@@ -149,16 +189,39 @@ CREATE POLICY "notifications_update_own"
   USING (auth.uid() = recipient_id)
   WITH CHECK (auth.uid() = recipient_id);
 
+-- Helper to avoid recursive RLS between communities and community_members
+-- Restricted to checking only the caller's own membership (auth.uid()).
+CREATE OR REPLACE FUNCTION public.is_community_member(
+  target_community_id UUID,
+  target_user_id UUID
+)
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT auth.uid() IS NOT NULL
+    AND target_user_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.community_members cm
+      WHERE cm.community_id = target_community_id
+        AND cm.user_id = auth.uid()
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_community_member(UUID, UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_community_member(UUID, UUID) TO authenticated;
+
 -- COMMUNITIES
 DROP POLICY IF EXISTS "communities_select_visible" ON public.communities;
 CREATE POLICY "communities_select_visible"
   ON public.communities FOR SELECT
   USING (
     is_public = true
-    OR EXISTS (
-      SELECT 1 FROM public.community_members cm
-      WHERE cm.community_id = id AND cm.user_id = auth.uid()
-    )
+    OR auth.uid() = created_by
+    OR (auth.uid() IS NOT NULL AND public.is_community_member(id, auth.uid()))
   );
 
 DROP POLICY IF EXISTS "communities_insert_authenticated" ON public.communities;
@@ -184,10 +247,7 @@ CREATE POLICY "community_members_select_visible"
       WHERE c.id = community_id
         AND (
           c.is_public = true
-          OR EXISTS (
-            SELECT 1 FROM public.community_members cm2
-            WHERE cm2.community_id = c.id AND cm2.user_id = auth.uid()
-          )
+          OR (auth.uid() IS NOT NULL AND public.is_community_member(c.id, auth.uid()))
         )
     )
   );
@@ -196,7 +256,37 @@ DROP POLICY IF EXISTS "community_members_insert_self" ON public.community_member
 CREATE POLICY "community_members_insert_self"
   ON public.community_members FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.communities c
+      WHERE c.id = community_id AND c.created_by = auth.uid()
+    )
+    OR (
+      auth.uid() = user_id
+      AND role = 'member'
+      AND EXISTS (
+        SELECT 1 FROM public.communities c
+        WHERE c.id = community_id AND c.is_public = true
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS "community_members_update_owner" ON public.community_members;
+CREATE POLICY "community_members_update_owner"
+  ON public.community_members FOR UPDATE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.communities c
+      WHERE c.id = community_id AND c.created_by = auth.uid()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.communities c
+      WHERE c.id = community_id AND c.created_by = auth.uid()
+    )
+  );
 
 DROP POLICY IF EXISTS "community_members_delete_self_or_owner" ON public.community_members;
 CREATE POLICY "community_members_delete_self_or_owner"

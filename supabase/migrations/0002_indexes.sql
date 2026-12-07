@@ -6,6 +6,7 @@ CREATE INDEX IF NOT EXISTS idx_posts_author_id ON public.posts (author_id);
 CREATE INDEX IF NOT EXISTS idx_posts_created_at ON public.posts (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_posts_category ON public.posts (category);
 CREATE INDEX IF NOT EXISTS idx_posts_status ON public.posts (status);
+CREATE INDEX IF NOT EXISTS idx_posts_visibility ON public.posts (visibility);
 
 CREATE INDEX IF NOT EXISTS idx_comments_post_id ON public.comments (post_id);
 CREATE INDEX IF NOT EXISTS idx_comments_author_id ON public.comments (author_id);

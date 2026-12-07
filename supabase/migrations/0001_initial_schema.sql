@@ -74,6 +74,8 @@ CREATE TABLE IF NOT EXISTS public.posts (
   location TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'Open'
     CHECK (status IN ('Open', 'Exploring', 'In Validation', 'Solved')),
+  visibility TEXT NOT NULL DEFAULT 'public'
+    CHECK (visibility IN ('public', 'draft', 'private')),
   media_urls TEXT[] NOT NULL DEFAULT '{}',
   image_caption TEXT,
   constraints JSONB NOT NULL DEFAULT '[]'::jsonb,

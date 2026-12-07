@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 import {
   Menu,
   X,
@@ -81,6 +83,19 @@ const EMPTY_PROFILE: UserProfile = {
 
 function MainApp() {
   const { showToast } = useToast();
+  const router = useRouter();
+  const {
+    profile: authProfile,
+    isAuthenticated,
+    signOut,
+  } = useAuth();
+
+  const requireAuth = (actionLabel: string): boolean => {
+    if (isAuthenticated) return true;
+    showToast(`Please sign in to ${actionLabel}`, "info");
+    router.push("/login");
+    return false;
+  };
 
   // Navigation State
   const [activeView, setActiveView] = useState<string>("home");
@@ -161,6 +176,13 @@ function MainApp() {
       active = false;
     };
   }, [showToast]);
+
+  // Sync authenticated Supabase profile into active profile when logged in
+  useEffect(() => {
+    if (isAuthenticated && authProfile) {
+      setProfile(authProfile);
+    }
+  }, [isAuthenticated, authProfile]);
 
   // Switch active development user
   const handleSwitchUser = async (userId: string) => {
@@ -292,6 +314,7 @@ function MainApp() {
 
   // Toggle Like via POST /api/likes or DELETE /api/likes
   const handleToggleLike = async (postId: string) => {
+    if (!requireAuth("like posts")) return;
     if (!profile.id) return;
     const target = posts.find((p) => p.id === postId);
     if (!target) return;
@@ -337,6 +360,7 @@ function MainApp() {
 
   // Toggle Bookmark via POST /api/bookmarks or DELETE /api/bookmarks
   const handleToggleSave = async (postId: string) => {
+    if (!requireAuth("bookmark posts")) return;
     if (!profile.id) return;
     const target = posts.find((p) => p.id === postId);
     if (!target) return;
@@ -366,6 +390,7 @@ function MainApp() {
 
   // Add Comment via POST /api/comments
   const handleAddComment = async (postId: string, commentText: string) => {
+    if (!requireAuth("comment on posts")) return;
     if (!profile.id) {
       throw new Error("Active user profile is required to comment");
     }
@@ -435,6 +460,7 @@ function MainApp() {
   };
 
   const openCreateModal = () => {
+    if (!requireAuth("create a problem post")) return;
     setEditingPost(null);
     setIsCreateOpen(true);
   };
@@ -465,6 +491,12 @@ function MainApp() {
           profile={profile}
           isExpanded={isSidebarExpanded}
           onToggleExpand={() => setIsSidebarExpanded((prev) => !prev)}
+          isAuthenticated={isAuthenticated}
+          onSignIn={() => router.push("/login")}
+          onSignOut={async () => {
+            await signOut();
+            showToast("Signed out", "info");
+          }}
         />
       </div>
 
@@ -543,8 +575,8 @@ function MainApp() {
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition ${activeView === item.id
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-700 hover:bg-slate-100"
                   }`}
               >
                 {item.label}
@@ -558,8 +590,8 @@ function MainApp() {
       <div className="flex-1 flex justify-center w-full min-w-0 pt-16 lg:pt-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]">
         <main
           className={`w-full px-4 sm:px-6 lg:px-8 py-6 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${isFeedView
-              ? "max-w-xl xl:max-w-2xl 2xl:max-w-2xl"
-              : "max-w-6xl 2xl:max-w-7xl"
+            ? "max-w-xl xl:max-w-2xl 2xl:max-w-2xl"
+            : "max-w-6xl 2xl:max-w-7xl"
             }`}
         >
           {/* VIEW: HOME (Social Feed) */}
@@ -822,8 +854,8 @@ function MainApp() {
         )}
       </div>
 
-      {/* Development-only User Switcher */}
-      {process.env.NODE_ENV !== "production" && (
+      {/* Development-only User Switcher (hidden when authenticated or in production) */}
+      {process.env.NODE_ENV !== "production" && !isAuthenticated && (
         <DevUserSwitcher
           users={allUsers}
           activeUserId={profile.id || ""}
