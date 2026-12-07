@@ -95,7 +95,9 @@ export default function SignupPage() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${origin}/auth/callback`,
+          emailRedirectTo: `${(
+            process.env.NEXT_PUBLIC_SITE_URL || "https://problemtrace.app.beta4ge.cv"
+          ).replace(/\/$/, "")}/auth/callback`,
           data: {
             display_name: fullName.trim(),
             full_name: fullName.trim(),
