@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   TrendingUp,
   Award,
@@ -9,40 +9,116 @@ import {
   ExternalLink,
   Check,
   Compass,
-  ArrowRight
+  ArrowRight,
+  Search
 } from "lucide-react";
 import {
-  mockBuilders,
-  mockTrending,
   mockRecommendedSolutions
 } from "@/data/mockData";
-import { BuilderItem, UserProfile } from "@/types";
+import { PostItem, UserProfile } from "@/types";
 import { useToast } from "@/components/ui/Toast";
+import {
+  apiFollowUser,
+  apiGetSuggestedUsers,
+  apiGetTrendingProblems,
+  apiSearchUsers,
+  apiUnfollowUser,
+} from "@/lib/api/client";
 
 interface RightSidebarProps {
   profile: UserProfile;
   setActiveView: (view: string) => void;
   onSelectTag?: (tag: string) => void;
+  onViewProfile?: (userId: string) => void;
+  onFollowChange?: (targetUserId: string, isFollowing: boolean) => void;
 }
 
-export function RightSidebar({ profile, setActiveView, onSelectTag }: RightSidebarProps) {
+export function RightSidebar({
+  profile,
+  setActiveView,
+  onSelectTag,
+  onViewProfile,
+  onFollowChange,
+}: RightSidebarProps) {
   const { showToast } = useToast();
-  const [builders, setBuilders] = useState<BuilderItem[]>(mockBuilders);
+  const [builders, setBuilders] = useState<UserProfile[]>([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [isSearchingUsers, setIsSearchingUsers] = useState(false);
+  const [trendingProblems, setTrendingProblems] = useState<(PostItem & { trendingScore: number })[]>([]);
 
-  const toggleFollow = (id: string, name: string) => {
-    setBuilders((prev) =>
-      prev.map((b) => {
-        if (b.id === id) {
-          const nextState = !b.isFollowing;
-          showToast(
-            nextState ? `You are now following ${name}` : `Unfollowed ${name}`,
-            "info"
-          );
-          return { ...b, isFollowing: nextState };
-        }
-        return b;
+  useEffect(() => {
+    let active = true;
+    apiGetTrendingProblems(profile.id, 4)
+      .then((res) => {
+        if (active) setTrendingProblems(res.items);
       })
+      .catch(() => {
+        if (active) setTrendingProblems([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [profile.id]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadUsers() {
+      if (!profile.id) return;
+      try {
+        setIsSearchingUsers(true);
+        const results = userSearch.trim()
+          ? await apiSearchUsers(userSearch.trim(), profile.id)
+          : await apiGetSuggestedUsers(profile.id, 4);
+        if (active) {
+          setBuilders(results.filter((u) => u.id !== profile.id));
+        }
+      } catch {
+        if (active) setBuilders([]);
+      } finally {
+        if (active) setIsSearchingUsers(false);
+      }
+    }
+    const timer = setTimeout(loadUsers, userSearch.trim() ? 200 : 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [profile.id, userSearch]);
+
+  const toggleFollow = async (targetUser: UserProfile) => {
+    if (!profile.id || !targetUser.id) return;
+    const wasFollowing = Boolean(targetUser.isFollowing);
+
+    setBuilders((prev) =>
+      prev.map((b) =>
+        b.id === targetUser.id ? { ...b, isFollowing: !wasFollowing } : b
+      )
     );
+
+    try {
+      if (wasFollowing) {
+        await apiUnfollowUser(targetUser.id, profile.id);
+      } else {
+        await apiFollowUser(targetUser.id, profile.id);
+      }
+      onFollowChange?.(targetUser.id, !wasFollowing);
+      showToast(
+        !wasFollowing
+          ? `You are now following ${targetUser.name}`
+          : `Unfollowed ${targetUser.name}`,
+        "info"
+      );
+    } catch (err) {
+      setBuilders((prev) =>
+        prev.map((b) =>
+          b.id === targetUser.id ? { ...b, isFollowing: wasFollowing } : b
+        )
+      );
+      showToast(
+        err instanceof Error ? err.message : "Failed to update follow status",
+        "error"
+      );
+    }
   };
 
   const communities = [
@@ -99,40 +175,60 @@ export function RightSidebar({ profile, setActiveView, onSelectTag }: RightSideb
           </button>
         </div>
 
-        <div className="space-y-3">
-          {builders.map((builder) => (
-            <div
-              key={builder.id}
-              className="flex items-center justify-between gap-3 p-2 rounded-xl hover:bg-white transition border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <img
-                  src={builder.avatar}
-                  alt={builder.name}
-                  className="w-9 h-9 rounded-full object-cover shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-900 truncate">
-                    {builder.name}
-                  </p>
-                  <p className="text-[11px] text-slate-500 truncate">
-                    {builder.domain}
-                  </p>
-                </div>
-              </div>
+        <div className="relative mb-3">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={userSearch}
+            onChange={(e) => setUserSearch(e.target.value)}
+            placeholder="Search researchers, skills, interests..."
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-teal-500"
+          />
+        </div>
 
-              <button
-                onClick={() => toggleFollow(builder.id, builder.name)}
-                className={`px-3 py-1 text-xs font-semibold rounded-lg shrink-0 transition ${
-                  builder.isFollowing
-                    ? "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    : "bg-slate-900 text-white hover:bg-slate-800 shadow-sm"
-                }`}
+        <div className="space-y-3">
+          {isSearchingUsers && builders.length === 0 ? (
+            <p className="text-xs text-slate-400 py-2">Finding researchers...</p>
+          ) : builders.length === 0 ? (
+            <p className="text-xs text-slate-400 py-2">No matching researchers found.</p>
+          ) : (
+            builders.map((builder) => (
+              <div
+                key={builder.id}
+                className="flex items-center justify-between gap-3 p-2 rounded-xl hover:bg-white transition border border-transparent hover:border-slate-200"
               >
-                {builder.isFollowing ? "Following" : "Follow"}
-              </button>
-            </div>
-          ))}
+                <div
+                  onClick={() => builder.id && onViewProfile?.(builder.id)}
+                  className="flex items-center gap-2.5 min-w-0 cursor-pointer"
+                >
+                  <img
+                    src={builder.avatar}
+                    alt={builder.name}
+                    className="w-9 h-9 rounded-full object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-slate-900 truncate hover:text-teal-700 transition">
+                      {builder.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {builder.handle} · {builder.skills[0] || builder.role}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => toggleFollow(builder)}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg shrink-0 transition ${
+                    builder.isFollowing
+                      ? "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      : "bg-slate-900 text-white hover:bg-slate-800 shadow-sm"
+                  }`}
+                >
+                  {builder.isFollowing ? "Following" : "Follow"}
+                </button>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -154,17 +250,17 @@ export function RightSidebar({ profile, setActiveView, onSelectTag }: RightSideb
         </div>
 
         <div className="space-y-2.5">
-          {mockTrending.map((item, idx) => (
+          {trendingProblems.map((item, idx) => (
             <div
               key={item.id}
               onClick={() => {
-                if (onSelectTag) onSelectTag(item.tag);
+                if (onSelectTag) onSelectTag(item.skills[0] || item.category);
                 setActiveView("problems");
               }}
               className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-500/40 cursor-pointer transition shadow-2xs group"
             >
               <div className="flex items-center justify-between text-[11px] text-slate-500">
-                <span className="font-semibold text-teal-700">{item.tag}</span>
+                <span className="font-semibold text-teal-700">{item.skills[0] || item.category}</span>
                 <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
                   #{idx + 1} Trending
                 </span>
@@ -173,8 +269,10 @@ export function RightSidebar({ profile, setActiveView, onSelectTag }: RightSideb
                 {item.title}
               </p>
               <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                <span className="text-teal-600 font-medium">{item.matches}</span>
-                <span className="text-slate-400">{item.postsCount} posts</span>
+                <span className="text-teal-600 font-medium">
+                  {item.likesCount} likes · {item.comments.length} comments
+                </span>
+                <span className="text-slate-400">Score {item.trendingScore}</span>
               </div>
             </div>
           ))}

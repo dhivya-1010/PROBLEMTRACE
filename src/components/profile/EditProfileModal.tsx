@@ -30,6 +30,7 @@ export function EditProfileModal({
   const [github, setGithub] = useState(profile.github);
   const [linkedin, setLinkedin] = useState(profile.linkedin);
   const [skillsText, setSkillsText] = useState(profile.skills.join(", "));
+  const [interestsText, setInterestsText] = useState((profile.interests || []).join(", "));
   const [avatar, setAvatar] = useState(profile.avatar);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -44,6 +45,7 @@ export function EditProfileModal({
     setGithub(profile.github);
     setLinkedin(profile.linkedin);
     setSkillsText(profile.skills.join(", "));
+    setInterestsText((profile.interests || []).join(", "));
     setAvatar(profile.avatar);
   }, [isOpen, profile]);
 
@@ -67,7 +69,9 @@ export function EditProfileModal({
     const updated: UserProfile = {
       ...profile,
       name: name.trim(),
+      displayName: name.trim(),
       handle: handle.trim().startsWith("@") ? handle.trim() : `@${handle.trim()}`,
+      username: handle.trim().replace(/^@+/, "").replace(/\s+/g, "_").toLowerCase(),
       role: role.trim(),
       institution: institution.trim(),
       bio: bio.trim(),
@@ -75,6 +79,7 @@ export function EditProfileModal({
       github: github.trim(),
       linkedin: linkedin.trim(),
       skills: parsedSkills.length > 0 ? parsedSkills : profile.skills,
+      interests: interestsText.split(",").map((item) => item.trim()).filter(Boolean),
       avatar,
     };
 
@@ -216,6 +221,19 @@ export function EditProfileModal({
               value={skillsText}
               onChange={(e) => setSkillsText(e.target.value)}
               placeholder="e.g. Thermal Dynamics, Phase Change, ISO-13485"
+              className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:border-teal-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1">
+              Interests (Comma separated)
+            </label>
+            <input
+              type="text"
+              value={interestsText}
+              onChange={(e) => setInterestsText(e.target.value)}
+              placeholder="e.g. Robotics, Open Hardware"
               className="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:border-teal-500 outline-none"
             />
           </div>

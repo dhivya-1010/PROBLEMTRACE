@@ -654,16 +654,45 @@ async function seed() {
     createdAt: hoursAgo(1),
   }));
 
+  // 6. Seed Follows (UUID relationships)
+  const marcus = byHandle.get("@m_vance");
+  const elena = byHandle.get("@elena_chem");
+  const alex = byHandle.get("@arivera_marine");
+  const kenji = byHandle.get("@kenji_sato_semis");
+
+  const follows = [
+    { id: crypto.randomUUID(), followerId: dhivya.id, followingId: marcus.id, createdAt: daysAgo(2) },
+    { id: crypto.randomUUID(), followerId: dhivya.id, followingId: elena.id, createdAt: daysAgo(1) },
+    { id: crypto.randomUUID(), followerId: elena.id, followingId: dhivya.id, createdAt: daysAgo(1) },
+    { id: crypto.randomUUID(), followerId: marcus.id, followingId: dhivya.id, createdAt: daysAgo(1) },
+    { id: crypto.randomUUID(), followerId: alex.id, followingId: dhivya.id, createdAt: hoursAgo(6) },
+    { id: crypto.randomUUID(), followerId: kenji.id, followingId: elena.id, createdAt: hoursAgo(4) },
+  ];
+
+  // Add interests to seeded users if missing
+  for (const u of users) {
+    if (!u.interests) {
+      u.interests = u.skills.slice(0, 2);
+    }
+  }
+
+  // Add human-readable problemCode (PT-000001..PT-000010) and tags to seeded posts
+  posts.forEach((p, idx) => {
+    p.problemCode = `PT-${String(idx + 1).padStart(6, "0")}`;
+    p.tags = p.skills.slice(0, 3).map((s) => s.replace(/^#/, ""));
+  });
+
   await Promise.all([
     writeAtomic("users.json", users),
     writeAtomic("posts.json", posts),
     writeAtomic("comments.json", comments),
     writeAtomic("likes.json", likes),
     writeAtomic("bookmarks.json", bookmarks),
+    writeAtomic("follows.json", follows),
   ]);
 
   console.log(
-    `[Seed] Seeded ${users.length} users, ${posts.length} posts, ${comments.length} comments, ${likes.length} likes, ${bookmarks.length} bookmarks into data/.`
+    `[Seed] Seeded ${users.length} users, ${posts.length} posts, ${comments.length} comments, ${likes.length} likes, ${bookmarks.length} bookmarks, ${follows.length} follows into data/.`
   );
 }
 

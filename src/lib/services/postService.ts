@@ -97,6 +97,7 @@ export function hydratePost(
 
   return {
     id: post.id,
+    problemCode: post.problemCode,
     authorId: post.authorId,
     author: {
       id: author?.id || post.authorId,
@@ -120,7 +121,10 @@ export function hydratePost(
     image: post.image,
     imageCaption: post.imageCaption,
     skills: post.skills || [],
+    tags: post.tags,
     constraints: post.constraints || [],
+    availableResources: post.availableResources,
+    environmentalConditions: post.environmentalConditions,
     cdevMatch: post.cdevMatch,
     likesCount: postLikes.length,
     isLiked: viewerUserId
@@ -285,9 +289,17 @@ export const postService = {
       throw new AppError("Invalid post status", 400);
     }
 
+    const allPosts = await postRepository.findAll();
+    const maxPt = allPosts.reduce((max, p) => {
+      const m = /^PT-(\d+)$/i.exec(p.problemCode || "");
+      return m ? Math.max(max, parseInt(m[1], 10)) : max;
+    }, 0);
+    const problemCode = `PT-${String(maxPt + 1).padStart(6, "0")}`;
+
     const now = new Date().toISOString();
     const record: PostRecord = {
       id: crypto.randomUUID(),
+      problemCode,
       authorId: author.id,
       category: input.category?.trim() || "Energy Storage · Healthcare",
       status,
@@ -333,6 +345,15 @@ export const postService = {
     input: UpdatePostInput,
     viewerUserId?: string
   ): Promise<PostItem> {
+    const existing = await postRepository.findById(id);
+    if (!existing) throw new AppError("Post not found", 404);
+    if (!viewerUserId) throw new AppError("viewerUserId is required to edit a post", 400);
+    if (!(await userRepository.findById(viewerUserId))) {
+      throw new AppError("Viewer user not found", 404);
+    }
+    if (existing.authorId !== viewerUserId) {
+      throw new AppError("Only the post author can edit this post", 403);
+    }
     if (input.title !== undefined && !input.title.trim()) {
       throw new AppError("Post title cannot be empty", 400);
     }
@@ -380,7 +401,16 @@ export const postService = {
     return this.getPostById(updated.id, viewerUserId);
   },
 
-  async deletePost(id: string): Promise<void> {
+  async deletePost(id: string, viewerUserId?: string): Promise<void> {
+    const existing = await postRepository.findById(id);
+    if (!existing) throw new AppError("Post not found", 404);
+    if (!viewerUserId) throw new AppError("viewerUserId is required to delete a post", 400);
+    if (!(await userRepository.findById(viewerUserId))) {
+      throw new AppError("Viewer user not found", 404);
+    }
+    if (existing.authorId !== viewerUserId) {
+      throw new AppError("Only the post author can delete this post", 403);
+    }
     const deleted = await postRepository.delete(id);
     if (!deleted) {
       throw new AppError("Post not found", 404);

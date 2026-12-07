@@ -9,7 +9,8 @@ type RouteParams = { params: Promise<{ id: string }> };
 export async function GET(_request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
-    const user = await userService.getUser(id);
+    const { searchParams } = new URL(_request.url);
+    const user = await userService.getUser(id, searchParams.get("viewerId") || undefined);
     return jsonOk(user);
   } catch (err) {
     return jsonError(err);

@@ -34,6 +34,7 @@ interface PostCardProps {
   onDeletePost?: (postId: string) => Promise<void> | void;
   onEditComment?: (postId: string, commentId: string, commentText: string) => Promise<void> | void;
   onDeleteComment?: (postId: string, commentId: string) => Promise<void> | void;
+  onViewProfile?: (userId: string) => void;
 }
 
 export function PostCard({
@@ -47,6 +48,7 @@ export function PostCard({
   onDeletePost,
   onEditComment,
   onDeleteComment,
+  onViewProfile,
 }: PostCardProps) {
   const { showToast } = useToast();
   const [showComments, setShowComments] = useState(false);
@@ -108,11 +110,13 @@ export function PostCard({
       <div className="p-4 sm:p-5 pb-3 flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="relative">
+            <button type="button" onClick={() => post.author.id && onViewProfile?.(post.author.id)} aria-label={`View ${post.author.name}'s profile`}>
             <img
               src={post.author.avatar}
               alt={post.author.name}
               className="w-11 h-11 rounded-full object-cover ring-2 ring-slate-100"
             />
+            </button>
             {post.author.verified && (
               <div className="absolute -bottom-0.5 -right-0.5 bg-teal-600 text-white p-0.5 rounded-full ring-2 ring-white">
                 <CheckCircle2 className="w-2.5 h-2.5 stroke-[3]" />
@@ -121,9 +125,9 @@ export function PostCard({
           </div>
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-sm font-bold text-slate-900 hover:text-teal-700 cursor-pointer transition">
+              <button type="button" onClick={() => post.author.id && onViewProfile?.(post.author.id)} className="text-sm font-bold text-slate-900 hover:text-teal-700 cursor-pointer transition">
                 {post.author.name}
-              </span>
+              </button>
               <span className="text-xs text-slate-400">·</span>
               <span className="text-xs text-slate-500 font-medium">
                 {post.author.handle}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Heart,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { PostItem } from "@/types";
 import { useToast } from "@/components/ui/Toast";
+import { apiGetRelatedProblems } from "@/lib/api/client";
 
 interface PostDetailModalProps {
   post: PostItem | null;
@@ -32,6 +33,8 @@ interface PostDetailModalProps {
   onDeleteComment?: (postId: string, commentId: string) => Promise<void> | void;
   onEditPost?: (post: PostItem) => void;
   onDeletePost?: (postId: string) => Promise<void> | void;
+  onViewProfile?: (userId: string) => void;
+  onSelectPost?: (post: PostItem) => void;
 }
 
 export function PostDetailModal({
@@ -46,11 +49,32 @@ export function PostDetailModal({
   onDeleteComment,
   onEditPost,
   onDeletePost,
+  onViewProfile,
+  onSelectPost,
 }: PostDetailModalProps) {
   const { showToast } = useToast();
   const [commentInput, setCommentInput] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentText, setEditingCommentText] = useState("");
+  const [related, setRelated] = useState<{ post: PostItem; relevanceScore: number; reasons: string[] }[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    if (!post?.id) {
+      setRelated([]);
+      return;
+    }
+    apiGetRelatedProblems(post.id, undefined, 3)
+      .then((res) => {
+        if (active) setRelated(res.items);
+      })
+      .catch(() => {
+        if (active) setRelated([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [post?.id]);
 
   if (!post) return null;
 
@@ -96,14 +120,23 @@ export function PostDetailModal({
         <div className="w-full md:w-2/5 flex flex-col h-full bg-white border-t md:border-t-0 md:border-l border-slate-200">
           {/* Header */}
           <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div
+              onClick={() => {
+                const targetId = post.author.id || post.authorId;
+                if (targetId && onViewProfile) {
+                  onClose();
+                  onViewProfile(targetId);
+                }
+              }}
+              className="flex items-center gap-3 cursor-pointer group"
+            >
               <img
                 src={post.author.avatar}
                 alt={post.author.name}
                 className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200"
               />
               <div>
-                <p className="text-xs font-bold text-slate-900 leading-tight">
+                <p className="text-xs font-bold text-slate-900 leading-tight group-hover:text-teal-700 transition">
                   {post.author.name}
                 </p>
                 <p className="text-[11px] text-slate-500">{post.author.handle}</p>
@@ -195,6 +228,32 @@ export function PostDetailModal({
                 >
                   Analyze
                 </button>
+              </div>
+            )}
+
+            {/* Related Problems (Keyword-based similarity) */}
+            {related.length > 0 && (
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <span className="text-xs font-bold text-slate-700 block">
+                  Related Problems (Keyword Match)
+                </span>
+                <div className="space-y-1.5">
+                  {related.map((item) => (
+                    <div
+                      key={item.post.id}
+                      onClick={() => onSelectPost?.(item.post)}
+                      className="p-2.5 rounded-xl bg-slate-50 hover:bg-teal-50/60 border border-slate-200/80 cursor-pointer transition"
+                    >
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-teal-700">{item.post.category}</span>
+                        <span className="font-semibold text-slate-500">{item.relevanceScore}% match</span>
+                      </div>
+                      <p className="text-xs font-semibold text-slate-900 line-clamp-1 mt-0.5">
+                        {item.post.title}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

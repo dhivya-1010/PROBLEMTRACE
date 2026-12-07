@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { PostConstraint, PostItem, UserProfile } from "@/types";
 import { useToast } from "@/components/ui/Toast";
+import { apiCheckDuplicateProblems } from "@/lib/api/client";
 
 export interface PostFormPayload {
   title: string;
@@ -90,6 +91,10 @@ export function CreatePostModal({
   const [status, setStatus] = useState<"Open" | "Exploring" | "In Validation" | "Solved">("Open");
   const [location, setLocation] = useState("Delft, Netherlands · Global Commons");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [duplicateMatches, setDuplicateMatches] = useState<
+    { post: PostItem; similarityPercent: number; reasons: string[] }[]
+  >([]);
+  const [bypassDuplicates, setBypassDuplicates] = useState(false);
 
   const sampleImages = DEFAULT_IMAGES;
 
@@ -196,11 +201,28 @@ export function CreatePostModal({
 
     try {
       setIsSubmitting(true);
+      if (!editingPost && !bypassDuplicates) {
+        const dupCheck = await apiCheckDuplicateProblems({
+          title: payload.title,
+          description: payload.description,
+          category: payload.category,
+          skills: payload.skills,
+          viewerUserId: profile.id,
+        });
+        if (dupCheck.hasPotentialDuplicates && dupCheck.matches.length > 0) {
+          setDuplicateMatches(dupCheck.matches);
+          showToast("Similar existing problems detected. Review or publish anyway.", "info");
+          return;
+        }
+      }
+
       if (editingPost && onUpdatePost) {
         await onUpdatePost(editingPost.id, payload);
       } else {
         await onAddPost(payload);
       }
+      setDuplicateMatches([]);
+      setBypassDuplicates(false);
       onClose();
       setTitle("");
       setDescription("");
@@ -475,6 +497,42 @@ export function CreatePostModal({
             />
           </div>
 
+          {/* Potential Duplicate Warning */}
+          {duplicateMatches.length > 0 && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-amber-900">
+                  Similar Existing Problems Found
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDuplicateMatches([])}
+                  className="text-[11px] font-semibold text-amber-700 hover:underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+              <div className="space-y-1.5">
+                {duplicateMatches.map((m) => (
+                  <div
+                    key={m.post.id}
+                    className="p-2 rounded-lg bg-white border border-amber-200/80 text-xs flex items-center justify-between gap-2"
+                  >
+                    <span className="font-semibold text-slate-800 truncate">
+                      {m.post.title}
+                    </span>
+                    <span className="text-[10px] font-bold text-amber-700 shrink-0">
+                      {m.similarityPercent}% match
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-amber-800">
+                If your problem is genuinely different, click &quot;Publish Anyway&quot; below.
+              </p>
+            </div>
+          )}
+
           {/* Footer Actions */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
             <span className="text-[11px] text-slate-400">
@@ -491,12 +549,17 @@ export function CreatePostModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
+                onClick={() => {
+                  if (duplicateMatches.length > 0) setBypassDuplicates(true);
+                }}
                 className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold transition shadow-sm"
               >
                 {isSubmitting
                   ? "Saving..."
                   : editingPost
                   ? "Save Changes"
+                  : duplicateMatches.length > 0
+                  ? "Publish Anyway"
                   : "Publish Problem Post"}
               </button>
             </div>

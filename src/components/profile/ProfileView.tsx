@@ -15,8 +15,10 @@ import {
   Edit3
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
-import { UserProfile, PostItem } from "@/types";
+import { UserProfile, PostItem, UserRecord } from "@/types";
 import { EditProfileModal } from "./EditProfileModal";
+import { apiGetFollowers, apiGetFollowing } from "@/lib/api/client";
+import { useToast } from "@/components/ui/Toast";
 
 interface ProfileViewProps {
   profile: UserProfile;
@@ -24,6 +26,9 @@ interface ProfileViewProps {
   onSaveProfile: (updated: UserProfile) => Promise<void> | void;
   onSelectPost: (post: PostItem) => void;
   onNavigateAction: (view: string) => void;
+  isOwnProfile: boolean;
+  onToggleFollow: () => Promise<void>;
+  onViewProfile: (userId: string) => void;
 }
 
 export function ProfileView({
@@ -32,17 +37,26 @@ export function ProfileView({
   onSaveProfile,
   onSelectPost,
   onNavigateAction,
+  isOwnProfile,
+  onToggleFollow,
+  onViewProfile,
 }: ProfileViewProps) {
+  const { showToast } = useToast();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"posts" | "projects" | "showcases" | "saved">("posts");
+  const [connections, setConnections] = useState<UserRecord[] | null>(null);
 
-  const myPosts = posts.filter(
-    (p) =>
-      (profile.id && p.authorId === profile.id) ||
-      p.author.handle === profile.handle ||
-      p.author.name === profile.name
-  );
+  const myPosts = posts.filter((post) => Boolean(profile.id) && post.authorId === profile.id);
   const savedPosts = posts.filter((p) => p.isSaved);
+
+  const showConnections = async (type: "followers" | "following") => {
+    if (!profile.id) return;
+    try {
+      setConnections(type === "followers" ? await apiGetFollowers(profile.id) : await apiGetFollowing(profile.id));
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not load connections", "error");
+    }
+  };
 
   const projectsData = [
     {
@@ -85,13 +99,13 @@ export function ProfileView({
                 className="w-full h-full rounded-full object-cover bg-white"
               />
             </div>
-            <button
+            {isOwnProfile && <button
               onClick={() => setIsEditOpen(true)}
               className="absolute bottom-1 right-1 p-2 rounded-full bg-slate-900 text-white shadow hover:bg-slate-800 transition"
               title="Edit Profile"
             >
               <Edit3 className="w-4 h-4 text-teal-400" />
-            </button>
+            </button>}
           </div>
 
           {/* Details */}
@@ -118,13 +132,13 @@ export function ProfileView({
               </div>
 
               {/* Edit button */}
-              <button
+              {isOwnProfile && <button
                 onClick={() => setIsEditOpen(true)}
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs shadow-2xs transition self-center sm:self-auto"
               >
                 <Settings className="w-3.5 h-3.5 text-slate-500" />
                 <span>Edit Profile</span>
-              </button>
+              </button>}
             </div>
 
             {/* Metrics Counter */}
@@ -147,18 +161,18 @@ export function ProfileView({
                 </span>
                 <span className="text-slate-500">Solutions</span>
               </div>
-              <div>
+              <button type="button" onClick={() => void showConnections("followers")} className="text-left">
                 <span className="font-bold text-slate-900 text-sm block">
                   {profile.followersCount.toLocaleString()}
                 </span>
                 <span className="text-slate-500">Followers</span>
-              </div>
-              <div>
+              </button>
+              <button type="button" onClick={() => void showConnections("following")} className="text-left">
                 <span className="font-bold text-slate-900 text-sm block">
                   {profile.followingCount}
                 </span>
                 <span className="text-slate-500">Following</span>
-              </div>
+              </button>
             </div>
 
             {/* Bio */}
@@ -208,10 +222,45 @@ export function ProfileView({
                   #{skill.replace("#", "")}
                 </span>
               ))}
+              {(profile.interests || []).map((interest) => (
+                <span key={interest} className="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 text-xs font-medium">
+                  {interest}
+                </span>
+              ))}
             </div>
+
+            {!isOwnProfile && (
+              <button
+                type="button"
+                onClick={() => void onToggleFollow()}
+                className={`px-4 py-2 rounded-xl text-xs font-bold ${
+                  profile.isFollowing ? "bg-slate-100 text-slate-700 hover:bg-slate-200" : "bg-slate-900 text-white hover:bg-slate-800"
+                }`}
+              >
+                {profile.isFollowing ? "Following" : "Follow"}
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      {connections && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900">Followers & Following</h2>
+            <button type="button" onClick={() => setConnections(null)} className="text-xs text-slate-500 hover:text-slate-900">Close</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {connections.map((user) => (
+              <button key={user.id} type="button" onClick={() => onViewProfile(user.id)} className="flex items-center gap-2 rounded-xl border border-slate-200 p-2 text-left hover:border-teal-400">
+                <img src={user.avatar || undefined} alt="" className="h-8 w-8 rounded-full bg-slate-100 object-cover" />
+                <span className="text-xs font-semibold text-slate-800">{user.displayName || user.name}<span className="block text-[10px] font-normal text-slate-500">@{user.username || user.handle.replace(/^@/, "")}</span></span>
+              </button>
+            ))}
+            {connections.length === 0 && <p className="text-xs text-slate-500">No connections yet.</p>}
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex items-center justify-center border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -361,12 +410,12 @@ export function ProfileView({
       )}
 
       {/* Edit Profile Modal */}
-      <EditProfileModal
+      {isOwnProfile && <EditProfileModal
         isOpen={isEditOpen}
         onClose={() => setIsEditOpen(false)}
         profile={profile}
         onSaveProfile={onSaveProfile}
-      />
+      />}
     </div>
   );
 }

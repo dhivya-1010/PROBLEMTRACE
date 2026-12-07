@@ -1,43 +1,7 @@
 [
   {
-    "id": "f518ac53-f266-449a-9376-937ebd77368b",
-    "authorId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
-    "category": "Semiconductors · Green Chem",
-    "status": "Exploring",
-    "title": "ngfwwertyuiop",
-    "description": "hruhgg3bdd",
-    "image": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1000&auto=format&fit=crop&q=80",
-    "imageCaption": "Tidal Submerged Turbine Array",
-    "skills": [
-      "#ThermalDynamics",
-      "#PhaseChangeMaterials"
-    ],
-    "constraints": [
-      {
-        "label": "Target Duration",
-        "value": "72 Hours"
-      },
-      {
-        "label": "Max Unit Cost",
-        "value": "< $35"
-      },
-      {
-        "label": "Ambient Temp",
-        "value": "-10°C to +48°C"
-      }
-    ],
-    "cdevMatch": {
-      "score": 93,
-      "reference": "Historical CDEV Library Candidate",
-      "targetId": "cdev"
-    },
-    "location": "Delft, Netherlands · Global Commons",
-    "createdAt": "2026-12-05T09:20:23.670Z",
-    "updatedAt": "2026-12-05T09:21:23.110Z"
-  },
-  {
-    "id": "e2012316-27c4-4119-8310-ac353f492794",
-    "authorId": "7a177b5f-7daf-47ba-b871-89720fcbe01a",
+    "id": "c9033cb6-4d50-4701-807b-5b07ee4de438",
+    "authorId": "a00a723f-4367-4a46-93ba-8b15ab0e20dc",
     "category": "Energy Storage · Healthcare",
     "status": "Open",
     "title": "Low-Cost Thermal Storage for Off-Grid Clinics",
@@ -79,12 +43,18 @@
       "targetId": "cdev"
     },
     "location": "Delft, Netherlands · Global Field Sites",
-    "createdAt": "2026-12-05T07:04:36.939Z",
-    "updatedAt": "2026-12-05T07:04:36.939Z"
+    "createdAt": "2026-12-07T01:37:32.751Z",
+    "updatedAt": "2026-12-07T01:37:32.751Z",
+    "problemCode": "PT-000001",
+    "tags": [
+      "ThermalDynamics",
+      "PhaseChangeMaterials",
+      "WHO-PQS"
+    ]
   },
   {
-    "id": "cd0aa2d6-19a3-4dcd-b756-6aaa8bd31b14",
-    "authorId": "394ac2d7-ead2-48d8-b3d4-c61e96d08c26",
+    "id": "ce84d2b7-50c1-4bda-b9a1-4d4c55482b56",
+    "authorId": "c076acd9-fbe2-417c-85a6-5d49d79cdce8",
     "category": "CleanTech · Hydrogen",
     "status": "Exploring",
     "title": "Zero-Degradation Anion Exchange Membrane for Seawater Electrolyzers",
@@ -126,12 +96,18 @@
       "targetId": "cdev"
     },
     "location": "London, UK · Aberdeen Offshore",
-    "createdAt": "2026-12-05T06:04:36.939Z",
-    "updatedAt": "2026-12-05T06:04:36.939Z"
+    "createdAt": "2026-12-07T00:37:32.751Z",
+    "updatedAt": "2026-12-07T00:37:32.751Z",
+    "problemCode": "PT-000002",
+    "tags": [
+      "GreenHydrogen",
+      "MembraneScience",
+      "Electrocatalysis"
+    ]
   },
   {
-    "id": "cd72c18a-01dd-4416-b6a5-10ae0f45d103",
-    "authorId": "b1cab91d-9aff-470c-bb5e-f120ea5706fb",
+    "id": "2199741f-f8dd-4cbe-bd4f-e53e41699743",
+    "authorId": "f9e101dc-9d12-4bb8-84eb-b1307bd74ad8",
     "category": "Marine · Robotics",
     "status": "Exploring",
     "title": "Predictive Maintenance for Tidal Turbines Without Submerged Sensors",
@@ -168,12 +144,18 @@
       "targetId": "cdev"
     },
     "location": "San Diego, CA & Orkney, UK",
-    "createdAt": "2026-12-05T04:04:36.939Z",
-    "updatedAt": "2026-12-05T04:04:36.939Z"
+    "createdAt": "2026-12-06T22:37:32.751Z",
+    "updatedAt": "2026-12-06T22:37:32.751Z",
+    "problemCode": "PT-000003",
+    "tags": [
+      "DigitalTwin",
+      "SignalProcessing",
+      "MarineRobotics"
+    ]
   },
   {
-    "id": "15d9bd90-8e2f-4f87-a7a6-74183712fa2f",
-    "authorId": "71b71435-25bc-4273-ab3d-89ac0de6877a",
+    "id": "21d8d874-35b1-45c3-8035-9f63c19b7e56",
+    "authorId": "692271cc-4d2a-4d2a-8049-8676b7155f86",
     "category": "Biomedical · Neurotech",
     "status": "Open",
     "title": "Non-Invasive Intracranial Pressure Monitoring via Transorbital Ultrasound",
@@ -215,12 +197,18 @@
       "targetId": "cdev"
     },
     "location": "Oxford, UK · John Radcliffe Hospital",
-    "createdAt": "2026-12-05T03:04:36.939Z",
-    "updatedAt": "2026-12-05T03:04:36.939Z"
+    "createdAt": "2026-12-06T21:37:32.751Z",
+    "updatedAt": "2026-12-06T21:37:32.751Z",
+    "problemCode": "PT-000004",
+    "tags": [
+      "Neurotech",
+      "AcousticBeamforming",
+      "BiomedicalOptics"
+    ]
   },
   {
-    "id": "0cc4d480-961f-490f-9f93-16b675ca540f",
-    "authorId": "bc81b34d-8f26-4caa-91f0-cf492382437a",
+    "id": "0779eb82-ae19-4c88-943a-d8e99d5b8c5e",
+    "authorId": "10cd365e-a7b8-4ae2-879f-42818575b39d",
     "category": "Energy Storage · CleanTech",
     "status": "In Validation",
     "title": "Sub-Ambient Passive Radiative Sky Cooling Film for Desert PV Farms",
@@ -262,12 +250,18 @@
       "targetId": "cdev"
     },
     "location": "Thuwal, Saudi Arabia",
-    "createdAt": "2026-12-05T01:04:36.939Z",
-    "updatedAt": "2026-12-05T01:04:36.939Z"
+    "createdAt": "2026-12-06T19:37:32.751Z",
+    "updatedAt": "2026-12-06T19:37:32.751Z",
+    "problemCode": "PT-000005",
+    "tags": [
+      "RadiativeCooling",
+      "SolarEnergy",
+      "Microcomposites"
+    ]
   },
   {
-    "id": "9bf4f65b-fe92-4f90-9ceb-6b33b2722b35",
-    "authorId": "450d6324-4233-439b-ba2d-cca16f5c853f",
+    "id": "5d2ef279-6310-4adc-b9fd-020bc30f9bc7",
+    "authorId": "bcabcdc7-2678-44ba-9d86-c368e05d4cce",
     "category": "Semiconductors · Green Chem",
     "status": "In Validation",
     "title": "Waterless Organic Residue Cleansing for 300mm Wafers",
@@ -303,12 +297,18 @@
       "targetId": "cdev"
     },
     "location": "Tokyo, Japan",
-    "createdAt": "2026-12-04T09:04:36.939Z",
-    "updatedAt": "2026-12-04T09:04:36.939Z"
+    "createdAt": "2026-12-06T03:37:32.751Z",
+    "updatedAt": "2026-12-06T03:37:32.751Z",
+    "problemCode": "PT-000006",
+    "tags": [
+      "Semiconductors",
+      "SupercriticalFluids",
+      "ZeroWater"
+    ]
   },
   {
-    "id": "4e61c44c-1fd6-49ea-bfd1-2111272e0a99",
-    "authorId": "4be1d0b1-6520-417d-9856-a699e095afb7",
+    "id": "a2fc8fca-728e-4739-bc62-70f1ee100e89",
+    "authorId": "e5605a57-eb53-430c-a21f-29457d8225b8",
     "category": "Marine & Robotics",
     "status": "Open",
     "title": "Acoustic Cavitation Biofouling Defense for Deep Autonomous Gliders",
@@ -350,12 +350,18 @@
       "targetId": "cdev"
     },
     "location": "Woods Hole, MA · North Atlantic",
-    "createdAt": "2026-12-04T09:04:36.939Z",
-    "updatedAt": "2026-12-04T09:04:36.939Z"
+    "createdAt": "2026-12-06T03:37:32.751Z",
+    "updatedAt": "2026-12-06T03:37:32.751Z",
+    "problemCode": "PT-000007",
+    "tags": [
+      "AutonomousGliders",
+      "AcousticCavitation",
+      "Piezoelectric"
+    ]
   },
   {
-    "id": "9ba2e6e8-cfde-4a1c-9d5d-7d4b7abb6f03",
-    "authorId": "bdfb418a-f048-4876-a133-605e47af8bbf",
+    "id": "e3ac2dba-6f42-418b-b37a-04f839eb4ba1",
+    "authorId": "457dbf06-d9fb-4486-ae75-f5b93242eecc",
     "category": "Materials · Agriculture",
     "status": "Solved",
     "title": "Chitosan-Lignin Biodegradable Barrier for Fresh Produce",
@@ -392,12 +398,18 @@
       "targetId": "cdev"
     },
     "location": "Singapore & Nairobi",
-    "createdAt": "2026-12-03T09:04:36.939Z",
-    "updatedAt": "2026-12-03T09:04:36.939Z"
+    "createdAt": "2026-12-05T03:37:32.751Z",
+    "updatedAt": "2026-12-05T03:37:32.751Z",
+    "problemCode": "PT-000008",
+    "tags": [
+      "Biomaterials",
+      "FoodSecurity",
+      "Chitosan"
+    ]
   },
   {
-    "id": "37197f75-389f-4edd-b6d6-f267e3ea4e61",
-    "authorId": "7ffd906b-3e4e-439a-bc4d-902fc68faf93",
+    "id": "21d3baf1-01ef-4602-96b1-a59711fdf750",
+    "authorId": "ec0363e9-3e51-4699-9e98-cc6f4c934179",
     "category": "Semiconductors",
     "status": "In Validation",
     "title": "Phonon Heat Dissipation in Sub-2nm Gate-All-Around Nanosheets",
@@ -439,12 +451,18 @@
       "targetId": "cdev"
     },
     "location": "Leuven, Belgium",
-    "createdAt": "2026-12-03T09:04:36.939Z",
-    "updatedAt": "2026-12-03T09:04:36.939Z"
+    "createdAt": "2026-12-05T03:37:32.751Z",
+    "updatedAt": "2026-12-05T03:37:32.751Z",
+    "problemCode": "PT-000009",
+    "tags": [
+      "Semiconductors",
+      "GateAllAround",
+      "PhononScattering"
+    ]
   },
   {
-    "id": "11390862-bc7b-420f-a6fa-3f4816e2ab70",
-    "authorId": "d273bd61-457e-4a99-9c2c-ddd836698e92",
+    "id": "117f2ed0-441a-4beb-9ed5-a590f20c575a",
+    "authorId": "2f2d2f9c-5ace-4ffe-9bb5-efae66adf454",
     "category": "Materials & Ag · CleanTech",
     "status": "Solved",
     "title": "Accelerated Mineral Carbonation of Basalt Dust for Soil Remineralization",
@@ -486,7 +504,13 @@
       "targetId": "cdev"
     },
     "location": "Nairobi & Rift Valley, Kenya",
-    "createdAt": "2026-12-02T09:04:36.939Z",
-    "updatedAt": "2026-12-02T09:04:36.939Z"
+    "createdAt": "2026-12-04T03:37:32.751Z",
+    "updatedAt": "2026-12-04T03:37:32.751Z",
+    "problemCode": "PT-000010",
+    "tags": [
+      "EnhancedWeathering",
+      "CarbonRemoval",
+      "SoilRemineralization"
+    ]
   }
 ]

@@ -2,6 +2,11 @@ import { UserRecord } from "@/types";
 import { mutateJsonFile, readJsonFile, writeJsonFile } from "@/lib/utils/jsonStore";
 
 const USERS_FILE = "users.json";
+const USER_CODES_FILE = "userCodes.json";
+
+function normalizeUsername(value: string): string {
+  return value.trim().replace(/^@+/, "").replace(/\s+/g, "_").toLowerCase();
+}
 
 export const userRepository = {
   async findAll(): Promise<UserRecord[]> {
@@ -19,9 +24,9 @@ export const userRepository = {
   },
 
   async findByHandle(handle: string): Promise<UserRecord | undefined> {
-    const normalized = handle.startsWith("@") ? handle.toLowerCase() : `@${handle.toLowerCase()}`;
+    const normalized = normalizeUsername(handle);
     const users = await readJsonFile<UserRecord>(USERS_FILE);
-    return users.find((u) => u.handle.toLowerCase() === normalized);
+    return users.find((u) => normalizeUsername(u.username || u.handle) === normalized);
   },
 
   async create(record: UserRecord): Promise<UserRecord> {
@@ -34,16 +39,27 @@ export const userRepository = {
   async createWithNextCode(
     buildRecord: (nextUserCode: string, existingUsers: UserRecord[]) => UserRecord
   ): Promise<UserRecord> {
-    return mutateJsonFile<UserRecord, UserRecord>(USERS_FILE, (users) => {
-      let maxNum = 0;
-      for (const u of users) {
-        const match = /^USR-(\d+)$/i.exec(u.userCode || "");
-        if (match) {
-          const parsed = parseInt(match[1], 10);
-          if (parsed > maxNum) maxNum = parsed;
-        }
+    const nextCode = await mutateJsonFile<{ code: string }, string>(
+      USER_CODES_FILE,
+      async (codes) => {
+        const users = await readJsonFile<UserRecord>(USERS_FILE);
+        const highestRecorded = codes.reduce((max, record) => {
+          const match = /^USR-(\d+)$/i.exec(record.code);
+          return match ? Math.max(max, Number(match[1])) : max;
+        }, 0);
+        const highestActive = users.reduce((max, user) => {
+          const match = /^USR-(\d+)$/i.exec(user.userCode || "");
+          return match ? Math.max(max, Number(match[1])) : max;
+        }, 0);
+        const code = `USR-${String(Math.max(highestRecorded, highestActive) + 1).padStart(6, "0")}`;
+        return {
+          nextRecords: [...codes, { code }],
+          result: code,
+        };
       }
-      const nextCode = `USR-${String(maxNum + 1).padStart(6, "0")}`;
+    );
+
+    return mutateJsonFile<UserRecord, UserRecord>(USERS_FILE, (users) => {
       const record = buildRecord(nextCode, users);
       return {
         nextRecords: [...users, record],

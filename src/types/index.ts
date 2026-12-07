@@ -5,6 +5,8 @@ export interface UserRecord {
   userCode: string;
   name: string;
   handle: string;
+  displayName?: string;
+  username?: string;
   avatar: string;
   role: string;
   institution: string;
@@ -13,6 +15,7 @@ export interface UserRecord {
   github: string;
   linkedin: string;
   skills: string[];
+  interests?: string[];
   verified: boolean;
   followersCount: number;
   followingCount: number;
@@ -21,6 +24,7 @@ export interface UserRecord {
   solutionsCount: number;
   createdAt: string;
   updatedAt: string;
+  isFollowing?: boolean;
 }
 
 export interface PostConstraint {
@@ -37,6 +41,7 @@ export interface PostCdevMatch {
 
 export interface PostRecord {
   id: string;
+  problemCode?: string;
   authorId: string;
   category: string;
   status: "Open" | "Exploring" | "In Validation" | "Solved";
@@ -45,7 +50,10 @@ export interface PostRecord {
   image: string;
   imageCaption?: string;
   skills: string[];
+  tags?: string[];
   constraints: PostConstraint[];
+  availableResources?: string[];
+  environmentalConditions?: string;
   cdevMatch?: PostCdevMatch;
   location: string;
   createdAt: string;
@@ -76,11 +84,20 @@ export interface BookmarkRecord {
   createdAt: string;
 }
 
+export interface FollowRecord {
+  id: string;
+  followerId: string;
+  followingId: string;
+  createdAt: string;
+}
+
 // Hydrated Frontend View Models
 
 export interface UserProfile {
   id?: string;
   userCode?: string;
+  displayName?: string;
+  username?: string;
   name: string;
   handle: string;
   avatar: string;
@@ -91,7 +108,9 @@ export interface UserProfile {
   github: string;
   linkedin: string;
   skills: string[];
+  interests?: string[];
   verified?: boolean;
+  isFollowing?: boolean;
   followersCount: number;
   followingCount: number;
   problemsCount: number;
@@ -118,6 +137,7 @@ export interface CommentItem {
 
 export interface PostItem {
   id: string;
+  problemCode?: string;
   authorId?: string;
   author: {
     id?: string;
@@ -139,7 +159,10 @@ export interface PostItem {
   image: string;
   imageCaption?: string;
   skills: string[];
+  tags?: string[];
   constraints: PostConstraint[];
+  availableResources?: string[];
+  environmentalConditions?: string;
   cdevMatch?: PostCdevMatch;
   likesCount: number;
   isLiked: boolean;

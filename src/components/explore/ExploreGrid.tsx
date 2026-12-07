@@ -19,9 +19,11 @@ import {
 import { PostItem } from "@/types";
 import { PostDetailModal } from "./PostDetailModal";
 import { useToast } from "@/components/ui/Toast";
+import { apiSearchProblems } from "@/lib/api/client";
 
 interface ExploreGridProps {
   posts: PostItem[];
+  viewerUserId?: string;
   onExpressInterest: (post: PostItem) => void;
   onNavigateAction: (view: string) => void;
   onToggleLike: (postId: string) => void;
@@ -31,6 +33,7 @@ interface ExploreGridProps {
   onDeleteComment?: (postId: string, commentId: string) => Promise<void> | void;
   onEditPost?: (post: PostItem) => void;
   onDeletePost?: (postId: string) => Promise<void> | void;
+  onViewProfile?: (userId: string) => void;
 }
 
 interface ExploreCardProps {
@@ -40,6 +43,7 @@ interface ExploreCardProps {
   onNavigateAction: (view: string) => void;
   onToggleLike: (postId: string) => void;
   onToggleSave: (postId: string) => void;
+  onViewProfile?: (userId: string) => void;
 }
 
 function ExploreCard({
@@ -49,6 +53,7 @@ function ExploreCard({
   onNavigateAction,
   onToggleLike,
   onToggleSave,
+  onViewProfile,
 }: ExploreCardProps) {
   const { showToast } = useToast();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -89,11 +94,13 @@ function ExploreCard({
         onClick={() => onSelectPost(post)}
         className="relative w-full aspect-16/10 bg-slate-950 overflow-hidden group/img cursor-pointer shrink-0"
       >
-        <img
-          src={post.image}
-          alt={post.title}
-          className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 ease-out"
-        />
+        <button type="button" onClick={(event) => { event.stopPropagation(); post.author.id && onViewProfile?.(post.author.id); }} aria-label={`View ${post.author.name}'s profile`}>
+          <img
+            src={post.image}
+            alt={post.title}
+            className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 ease-out"
+          />
+        </button>
 
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none" />
@@ -104,9 +111,8 @@ function ExploreCard({
             {post.category}
           </span>
           <span
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border backdrop-blur-xs ${
-              statusColors[post.status] || "bg-slate-900/80 text-white border-slate-700"
-            }`}
+            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border backdrop-blur-xs ${statusColors[post.status] || "bg-slate-900/80 text-white border-slate-700"
+              }`}
           >
             {post.status}
           </span>
@@ -149,9 +155,9 @@ function ExploreCard({
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
-              <span className="text-xs font-bold text-slate-900 truncate">
+              <button type="button" onClick={() => post.author.id && onViewProfile?.(post.author.id)} className="text-xs font-bold text-slate-900 truncate hover:text-teal-700">
                 {post.author.name}
-              </span>
+              </button>
               {post.author.verified && (
                 <CheckCircle2 className="w-3 h-3 text-teal-600 shrink-0" />
               )}
@@ -247,9 +253,8 @@ function ExploreCard({
         >
           <span>{isExpanded ? "Collapse specification" : "Expand specification & constraints"}</span>
           <ChevronDown
-            className={`w-3.5 h-3.5 text-teal-600 transition-transform duration-300 ${
-              isExpanded ? "rotate-180" : ""
-            }`}
+            className={`w-3.5 h-3.5 text-teal-600 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""
+              }`}
           />
         </button>
       </div>
@@ -260,16 +265,14 @@ function ExploreCard({
           {/* Like Button */}
           <button
             onClick={handleLikeClick}
-            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition ${
-              post.isLiked
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition ${post.isLiked
                 ? "text-rose-600 bg-rose-50"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
+              }`}
           >
             <Heart
-              className={`w-4 h-4 transition-transform ${
-                isLikedAnimation ? "scale-125" : ""
-              } ${post.isLiked ? "fill-rose-500 text-rose-500" : ""}`}
+              className={`w-4 h-4 transition-transform ${isLikedAnimation ? "scale-125" : ""
+                } ${post.isLiked ? "fill-rose-500 text-rose-500" : ""}`}
             />
             <span>{post.likesCount}</span>
           </button>
@@ -286,11 +289,10 @@ function ExploreCard({
           {/* Bookmark Button */}
           <button
             onClick={handleSaveClick}
-            className={`p-1.5 rounded-lg transition ${
-              post.isSaved
+            className={`p-1.5 rounded-lg transition ${post.isSaved
                 ? "text-teal-600 bg-teal-50"
                 : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-            }`}
+              }`}
           >
             <Bookmark className={`w-4 h-4 ${post.isSaved ? "fill-teal-600" : ""}`} />
           </button>
@@ -319,6 +321,7 @@ function ExploreCard({
 
 export function ExploreGrid({
   posts,
+  viewerUserId,
   onExpressInterest,
   onNavigateAction,
   onToggleLike,
@@ -328,14 +331,76 @@ export function ExploreGrid({
   onDeleteComment,
   onEditPost,
   onDeletePost,
+  onViewProfile,
 }: ExploreGridProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedStatus, setSelectedStatus] = useState("All");
+  const [dateRange, setDateRange] = useState<"all" | "24h" | "7d" | "30d">("all");
+  const [sortBy, setSortBy] = useState<"recent" | "popular">("recent");
+  const [apiResults, setApiResults] = useState<PostItem[] | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        setIsSearching(true);
+        setSearchError(null);
+        const res = await apiSearchProblems({
+          q: searchQuery.trim() || undefined,
+          category: selectedCategory,
+          status: selectedStatus,
+          dateRange,
+          sort: sortBy,
+          limit: 24,
+          userId: viewerUserId,
+        });
+        if (active) setApiResults(res.items);
+      } catch (err) {
+        if (active) {
+          setSearchError(err instanceof Error ? err.message : "Failed to load problems");
+        }
+      } finally {
+        if (active) setIsSearching(false);
+      }
+    }, searchQuery.trim() ? 200 : 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchQuery, selectedCategory, selectedStatus, dateRange, sortBy, viewerUserId]);
+
+  const filteredPosts = useMemo(() => {
+    if (!apiResults) return posts;
+    const postsById = new Map(posts.map((p) => [p.id, p]));
+    return apiResults.map((item) => postsById.get(item.id) || item);
+  }, [apiResults, posts]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedCategory !== "All" ||
+    selectedStatus !== "All" ||
+    dateRange !== "all" ||
+    sortBy !== "recent";
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("All");
+    setSelectedStatus("All");
+    setDateRange("all");
+    setSortBy("recent");
+  };
+
   const selectedPost = useMemo(
-    () => posts.find((p) => p.id === selectedPostId) || null,
-    [posts, selectedPostId]
+    () =>
+      filteredPosts.find((p) => p.id === selectedPostId) ||
+      posts.find((p) => p.id === selectedPostId) ||
+      null,
+    [filteredPosts, posts, selectedPostId]
   );
 
   // Responsive Masonry column count: 1 on mobile, 2 on tablet, 3 on desktop
@@ -367,22 +432,6 @@ export function ExploreGrid({
     "Biomedical",
     "CleanTech",
   ];
-
-  const filteredPosts = useMemo(() => {
-    return posts.filter((p) => {
-      const matchesSearch =
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.skills.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase()));
-
-      const matchesCategory =
-        selectedCategory === "All" ||
-        p.category.toLowerCase().includes(selectedCategory.toLowerCase());
-
-      return matchesSearch && matchesCategory;
-    });
-  }, [posts, searchQuery, selectedCategory]);
 
   // Distribute filtered posts across columns in logical reading order
   const columns = useMemo(() => {
@@ -416,27 +465,86 @@ export function ExploreGrid({
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
-                selectedCategory === cat
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${selectedCategory === cat
                   ? "bg-slate-900 text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
+                }`}
             >
               {cat}
             </button>
           ))}
         </div>
+
+        {/* Advanced Filters Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter by status"
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-hidden focus:border-teal-500"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Exploring">Exploring</option>
+              <option value="In Validation">In Validation</option>
+              <option value="Solved">Solved</option>
+            </select>
+
+            <select
+              aria-label="Filter by date posted"
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value as "all" | "24h" | "7d" | "30d")}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-hidden focus:border-teal-500"
+            >
+              <option value="all">Any Time</option>
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+
+            <select
+              aria-label="Sort problems"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "recent" | "popular")}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-hidden focus:border-teal-500"
+            >
+              <option value="recent">Most Recent</option>
+              <option value="popular">Most Popular</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] text-slate-500">
+              {isSearching ? "Searching..." : `${filteredPosts.length} problems`}
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-semibold text-teal-700 hover:text-teal-800"
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        </div>
       </div>
+
+      {searchError && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl p-4 text-xs font-medium">
+          {searchError}
+        </div>
+      )}
 
       {/* Responsive Masonry Grid (CSS Grid with independent masonry columns) */}
       <div
-        className={`grid gap-6 items-start ${
-          columnCount === 1
+        className={`grid gap-6 items-start ${columnCount === 1
             ? "grid-cols-1"
             : columnCount === 2
-            ? "grid-cols-2"
-            : "grid-cols-3"
-        }`}
+              ? "grid-cols-2"
+              : "grid-cols-3"
+          }`}
       >
         {columns.map((colPosts, colIdx) => (
           <div key={colIdx} className="flex flex-col gap-6 min-w-0">
@@ -449,6 +557,7 @@ export function ExploreGrid({
                 onNavigateAction={onNavigateAction}
                 onToggleLike={onToggleLike}
                 onToggleSave={onToggleSave}
+                onViewProfile={onViewProfile}
               />
             ))}
           </div>

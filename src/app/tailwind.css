@@ -670,6 +670,9 @@
   .max-h-\[780px\] {
     max-height: 780px;
   }
+  .min-h-8 {
+    min-height: calc(var(--spacing) * 8);
+  }
   .min-h-full {
     min-height: 100%;
   }
@@ -801,6 +804,9 @@
   }
   .max-w-\[76px\] {
     max-width: 76px;
+  }
+  .max-w-\[200px\] {
+    max-width: 200px;
   }
   .max-w-lg {
     max-width: var(--container-lg);
@@ -1403,6 +1409,12 @@
       background-color: color-mix(in oklab, var(--color-slate-900) 90%, transparent);
     }
   }
+  .bg-slate-900\/95 {
+    background-color: color-mix(in srgb, oklch(20.8% 0.042 265.755) 95%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-slate-900) 95%, transparent);
+    }
+  }
   .bg-slate-950 {
     background-color: var(--color-slate-950);
   }
@@ -1735,6 +1747,9 @@
   .py-4 {
     padding-block: calc(var(--spacing) * 4);
   }
+  .py-5 {
+    padding-block: calc(var(--spacing) * 5);
+  }
   .py-6 {
     padding-block: calc(var(--spacing) * 6);
   }
@@ -1800,6 +1815,9 @@
   }
   .pl-8 {
     padding-left: calc(var(--spacing) * 8);
+  }
+  .pl-9 {
+    padding-left: calc(var(--spacing) * 9);
   }
   .pl-10 {
     padding-left: calc(var(--spacing) * 10);
@@ -1905,6 +1923,9 @@
   }
   .whitespace-nowrap {
     white-space: nowrap;
+  }
+  .text-amber-400 {
+    color: var(--color-amber-400);
   }
   .text-amber-600 {
     color: var(--color-amber-600);
@@ -2337,6 +2358,9 @@
     .hover\:border-slate-400:hover {
       border-color: var(--color-slate-400);
     }
+    .hover\:border-teal-400:hover {
+      border-color: var(--color-teal-400);
+    }
     .hover\:border-teal-500\/40:hover {
       border-color: color-mix(in srgb, oklch(70.4% 0.14 182.503) 40%, transparent);
     }
@@ -2386,6 +2410,14 @@
     }
     .hover\:bg-slate-800:hover {
       background-color: var(--color-slate-800);
+    }
+    .hover\:bg-teal-50\/60:hover {
+      background-color: color-mix(in srgb, oklch(98.4% 0.014 180.72) 60%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-teal-50\/60:hover {
+        background-color: color-mix(in oklab, var(--color-teal-50) 60%, transparent);
+      }
     }
     .hover\:bg-teal-50\/70:hover {
       background-color: color-mix(in srgb, oklch(98.4% 0.014 180.72) 70%, transparent);
@@ -2492,6 +2524,9 @@
         --tw-ring-color: color-mix(in oklab, var(--color-teal-500) 60%, transparent);
       }
     }
+  }
+  .focus\:border-teal-400:focus {
+    border-color: var(--color-teal-400);
   }
   .focus\:border-teal-500:focus {
     border-color: var(--color-teal-500);
@@ -2690,6 +2725,9 @@
     }
   }
   @media (width >= 64rem) {
+    .lg\:left-24 {
+      left: calc(var(--spacing) * 24);
+    }
     .lg\:col-span-2 {
       grid-column: span 2 / span 2;
     }

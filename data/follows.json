@@ -1,0 +1,38 @@
+[
+  {
+    "id": "72a3a34e-270f-4fe4-ba88-f9b0e2e6b9b7",
+    "followerId": "a00a723f-4367-4a46-93ba-8b15ab0e20dc",
+    "followingId": "31384144-cda1-43f5-8c13-3569d1796ca5",
+    "createdAt": "2026-12-05T03:37:32.751Z"
+  },
+  {
+    "id": "e8a3f7c8-6fe8-4c58-9280-0f6a2d898122",
+    "followerId": "a00a723f-4367-4a46-93ba-8b15ab0e20dc",
+    "followingId": "a291c931-f836-407c-9dc9-8f6cdd08195a",
+    "createdAt": "2026-12-06T03:37:32.751Z"
+  },
+  {
+    "id": "ad91b345-fe04-4301-94c9-0224e5ff9a85",
+    "followerId": "a291c931-f836-407c-9dc9-8f6cdd08195a",
+    "followingId": "a00a723f-4367-4a46-93ba-8b15ab0e20dc",
+    "createdAt": "2026-12-06T03:37:32.751Z"
+  },
+  {
+    "id": "13be5be0-5f65-4b49-8b51-7e5fec862445",
+    "followerId": "31384144-cda1-43f5-8c13-3569d1796ca5",
+    "followingId": "a00a723f-4367-4a46-93ba-8b15ab0e20dc",
+    "createdAt": "2026-12-06T03:37:32.751Z"
+  },
+  {
+    "id": "22be92b6-661c-4f6c-ad0c-ed6167710132",
+    "followerId": "f9e101dc-9d12-4bb8-84eb-b1307bd74ad8",
+    "followingId": "a00a723f-4367-4a46-93ba-8b15ab0e20dc",
+    "createdAt": "2026-12-06T21:37:32.751Z"
+  },
+  {
+    "id": "5b013835-2e37-4e23-824c-11a4acdf5dad",
+    "followerId": "bcabcdc7-2678-44ba-9d86-c368e05d4cce",
+    "followingId": "a291c931-f836-407c-9dc9-8f6cdd08195a",
+    "createdAt": "2026-12-06T23:37:32.751Z"
+  }
+]

@@ -4,9 +4,10 @@ import { jsonError, jsonOk } from "@/lib/utils/apiResponse";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const users = await userService.listUsers();
+    const { searchParams } = new URL(request.url);
+    const users = await userService.listUsers(searchParams.get("viewerId") || undefined);
     return jsonOk(users);
   } catch (err) {
     return jsonError(err);

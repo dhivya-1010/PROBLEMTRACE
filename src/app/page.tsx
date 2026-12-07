@@ -11,23 +11,27 @@ import {
   Network
 } from "lucide-react";
 import { mockStories } from "@/data/mockData";
-import { PostItem, UserProfile } from "@/types";
+import { PostItem, UserProfile, UserRecord } from "@/types";
 import { ToastProvider, useToast } from "@/components/ui/Toast";
 import {
   apiCreateComment,
   apiCreatePost,
   apiDeleteComment,
   apiDeletePost,
+  apiFollowUser,
   apiGetPosts,
+  apiGetUser,
   apiGetUsers,
   apiLikePost,
   apiRemoveBookmark,
   apiSaveBookmark,
+  apiUnfollowUser,
   apiUnlikePost,
   apiUpdateComment,
   apiUpdatePost,
   apiUpdateUser,
 } from "@/lib/api/client";
+import { DevUserSwitcher } from "@/components/dev/DevUserSwitcher";
 
 // Layout components
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
@@ -106,7 +110,9 @@ function MainApp() {
   const [interestPost, setInterestPost] = useState<PostItem | null>(null);
 
   // User Profile & Posts State (Backed by JSON API)
+  const [allUsers, setAllUsers] = useState<UserRecord[]>([]);
   const [profile, setProfile] = useState<UserProfile>(EMPTY_PROFILE);
+  const [viewedProfile, setViewedProfile] = useState<UserProfile | null>(null);
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
@@ -118,14 +124,23 @@ function MainApp() {
       try {
         setIsLoadingData(true);
         const users = await apiGetUsers();
-        const primaryUser =
-          users.find((u) => u.userCode === "USR-000001") || users[0];
-
         if (!active) return;
+        setAllUsers(users);
+
+        const storedDevUserId =
+          typeof window !== "undefined"
+            ? sessionStorage.getItem("problemtrace_dev_active_user_id")
+            : null;
+        const primaryUser =
+          (storedDevUserId && users.find((u) => u.id === storedDevUserId)) ||
+          users.find((u) => u.userCode === "USR-000001") ||
+          users[0];
 
         if (primaryUser) {
-          setProfile(primaryUser);
-          const loadedPosts = await apiGetPosts(primaryUser.id);
+          const fullUser = await apiGetUser(primaryUser.id);
+          if (!active) return;
+          setProfile(fullUser);
+          const loadedPosts = await apiGetPosts(fullUser.id);
           if (active) setPosts(loadedPosts);
         } else {
           const loadedPosts = await apiGetPosts();
@@ -146,6 +161,77 @@ function MainApp() {
       active = false;
     };
   }, [showToast]);
+
+  // Switch active development user
+  const handleSwitchUser = async (userId: string) => {
+    try {
+      setIsLoadingData(true);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("problemtrace_dev_active_user_id", userId);
+      }
+      const nextUser = await apiGetUser(userId);
+      setProfile(nextUser);
+      setViewedProfile(null);
+      const loadedPosts = await apiGetPosts(nextUser.id);
+      setPosts(loadedPosts);
+      showToast(`Switched dev user to ${nextUser.name} (${nextUser.handle})`, "info");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to switch user", "error");
+    } finally {
+      setIsLoadingData(false);
+    }
+  };
+
+  // Open own or another user's profile
+  const handleViewProfile = async (targetUserId: string) => {
+    if (!targetUserId || targetUserId === profile.id) {
+      setViewedProfile(null);
+      setActiveView("profile");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    try {
+      const target = await apiGetUser(targetUserId, profile.id);
+      setViewedProfile(target);
+      setActiveView("profile");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Could not load user profile", "error");
+    }
+  };
+
+  // Follow / unfollow from ProfileView
+  const handleToggleFollowViewedProfile = async () => {
+    if (!profile.id || !viewedProfile?.id) return;
+    const wasFollowing = Boolean(viewedProfile.isFollowing);
+    try {
+      const res = wasFollowing
+        ? await apiUnfollowUser(viewedProfile.id, profile.id)
+        : await apiFollowUser(viewedProfile.id, profile.id);
+
+      setViewedProfile((prev) =>
+        prev
+          ? {
+            ...prev,
+            isFollowing: !wasFollowing,
+            followersCount: res.followersCount,
+          }
+          : null
+      );
+      setProfile((prev) => ({
+        ...prev,
+        followingCount: res.followingCount,
+      }));
+      showToast(
+        !wasFollowing
+          ? `Following ${viewedProfile.name}`
+          : `Unfollowed ${viewedProfile.name}`,
+        "info"
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Follow action failed", "error");
+    }
+  };
 
   // Save profile changes via PATCH /api/users/[id]
   const handleSaveProfile = async (updated: UserProfile) => {
@@ -190,7 +276,7 @@ function MainApp() {
   const handleDeletePost = async (postId: string) => {
     try {
       const target = posts.find((p) => p.id === postId);
-      await apiDeletePost(postId);
+      await apiDeletePost(postId, profile.id || "");
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       if (target && target.authorId === profile.id) {
         setProfile((prev) => ({
@@ -215,12 +301,12 @@ function MainApp() {
       prev.map((p) =>
         p.id === postId
           ? {
-              ...p,
-              isLiked: !wasLiked,
-              likesCount: !wasLiked
-                ? p.likesCount + 1
-                : Math.max(0, p.likesCount - 1),
-            }
+            ...p,
+            isLiked: !wasLiked,
+            likesCount: !wasLiked
+              ? p.likesCount + 1
+              : Math.max(0, p.likesCount - 1),
+          }
           : p
       )
     );
@@ -292,10 +378,10 @@ function MainApp() {
       prev.map((p) =>
         p.id === postId
           ? {
-              ...p,
-              comments: [created, ...p.comments],
-              commentsCount: p.comments.length + 1,
-            }
+            ...p,
+            comments: [created, ...p.comments],
+            commentsCount: p.comments.length + 1,
+          }
           : p
       )
     );
@@ -313,11 +399,11 @@ function MainApp() {
         prev.map((p) =>
           p.id === postId
             ? {
-                ...p,
-                comments: p.comments.map((c) =>
-                  c.id === commentId ? updated : c
-                ),
-              }
+              ...p,
+              comments: p.comments.map((c) =>
+                c.id === commentId ? updated : c
+              ),
+            }
             : p
         )
       );
@@ -335,10 +421,10 @@ function MainApp() {
         prev.map((p) =>
           p.id === postId
             ? {
-                ...p,
-                comments: p.comments.filter((c) => c.id !== commentId),
-                commentsCount: Math.max(0, p.comments.length - 1),
-              }
+              ...p,
+              comments: p.comments.filter((c) => c.id !== commentId),
+              commentsCount: Math.max(0, p.comments.length - 1),
+            }
             : p
         )
       );
@@ -366,9 +452,8 @@ function MainApp() {
       <div
         ref={sidebarContainerRef}
         onClick={() => setIsSidebarExpanded(true)}
-        className={`hidden lg:block shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-          isSidebarExpanded ? "w-[264px]" : "w-20"
-        }`}
+        className={`hidden lg:block shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${isSidebarExpanded ? "w-[264px]" : "w-20"
+          }`}
       >
         <LeftSidebar
           activeView={activeView}
@@ -457,11 +542,10 @@ function MainApp() {
                   setMobileMenuOpen(false);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition ${
-                  activeView === item.id
+                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition ${activeView === item.id
                     ? "bg-slate-900 text-white"
                     : "text-slate-700 hover:bg-slate-100"
-                }`}
+                  }`}
               >
                 {item.label}
               </button>
@@ -473,11 +557,10 @@ function MainApp() {
       {/* Main Content Area */}
       <div className="flex-1 flex justify-center w-full min-w-0 pt-16 lg:pt-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]">
         <main
-          className={`w-full px-4 sm:px-6 lg:px-8 py-6 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-            isFeedView
+          className={`w-full px-4 sm:px-6 lg:px-8 py-6 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${isFeedView
               ? "max-w-xl xl:max-w-2xl 2xl:max-w-2xl"
               : "max-w-6xl 2xl:max-w-7xl"
-          }`}
+            }`}
         >
           {/* VIEW: HOME (Social Feed) */}
           {activeView === "home" && (
@@ -526,6 +609,7 @@ function MainApp() {
                       onDeletePost={handleDeletePost}
                       onEditComment={handleEditComment}
                       onDeleteComment={handleDeleteComment}
+                      onViewProfile={handleViewProfile}
                     />
                   ))
                 )}
@@ -537,6 +621,7 @@ function MainApp() {
           {activeView === "explore" && (
             <ExploreGrid
               posts={posts}
+              viewerUserId={profile.id}
               onExpressInterest={(p) => setInterestPost(p)}
               onNavigateAction={(v) => {
                 setActiveView(v);
@@ -549,6 +634,7 @@ function MainApp() {
               onDeleteComment={handleDeleteComment}
               onEditPost={openEditModal}
               onDeletePost={handleDeletePost}
+              onViewProfile={handleViewProfile}
             />
           )}
 
@@ -679,14 +765,18 @@ function MainApp() {
           {/* VIEW: PROFILE */}
           {activeView === "profile" && (
             <ProfileView
-              profile={profile}
+              profile={viewedProfile || profile}
               posts={posts}
               onSaveProfile={handleSaveProfile}
               onSelectPost={(p) => setInterestPost(p)}
               onNavigateAction={(v) => {
+                setViewedProfile(null);
                 setActiveView(v);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
+              isOwnProfile={!viewedProfile || viewedProfile.id === profile.id}
+              onToggleFollow={handleToggleFollowViewedProfile}
+              onViewProfile={handleViewProfile}
             />
           )}
 
@@ -718,9 +808,28 @@ function MainApp() {
               setSelectedExploreTag(tag);
               setActiveView("problems");
             }}
+            onViewProfile={handleViewProfile}
+            onFollowChange={(_targetId, isNowFollowing) => {
+              setProfile((prev) => ({
+                ...prev,
+                followingCount: Math.max(
+                  0,
+                  (prev.followingCount || 0) + (isNowFollowing ? 1 : -1)
+                ),
+              }));
+            }}
           />
         )}
       </div>
+
+      {/* Development-only User Switcher */}
+      {process.env.NODE_ENV !== "production" && (
+        <DevUserSwitcher
+          users={allUsers}
+          activeUserId={profile.id || ""}
+          onSwitchUser={handleSwitchUser}
+        />
+      )}
 
       {/* Global Modals */}
       <CreatePostModal

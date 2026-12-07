@@ -34,10 +34,11 @@ export async function PUT(request: NextRequest, context: RouteParams) {
   return PATCH(request, context);
 }
 
-export async function DELETE(_request: NextRequest, { params }: RouteParams) {
+export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
-    await postService.deletePost(id);
+    const { searchParams } = new URL(request.url);
+    await postService.deletePost(id, searchParams.get("userId") || undefined);
     return jsonOk({ deleted: true, id });
   } catch (err) {
     return jsonError(err);
