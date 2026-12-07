@@ -18,7 +18,9 @@ import {
   Pencil,
   Trash2,
   Check,
-  X
+  X,
+  Link2,
+  Flag
 } from "lucide-react";
 import { PostItem } from "@/types";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -59,6 +61,9 @@ export function PostCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLikedAnimation, setIsLikedAnimation] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentText, setEditingCommentText] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -70,9 +75,53 @@ export function PostCard({
         setMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [menuOpen]);
+
+  const getPostUrl = () =>
+    typeof window !== "undefined"
+      ? `${window.location.origin}/?post=${post.id}`
+      : "";
+
+  const handleCopyLink = async () => {
+    setMenuOpen(false);
+    const url = getPostUrl();
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Post link copied to clipboard", "success");
+    } catch {
+      showToast("Unable to copy link", "error");
+    }
+  };
+
+  const handleSharePost = async () => {
+    setMenuOpen(false);
+    const url = getPostUrl();
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: post.title,
+          text: post.description.slice(0, 120),
+          url,
+        });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+    await handleCopyLink();
+  };
 
   const handleLike = () => {
     setIsLikedAnimation(true);
@@ -171,30 +220,89 @@ export function PostCard({
               <MoreHorizontal className="w-4 h-4" />
             </button>
             {menuOpen && (
-              <div className="absolute right-0 mt-1 w-40 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-30">
-                {isPostOwner && onEditPost && (
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onEditPost(post);
-                    }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                  >
-                    <Pencil className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Edit Post</span>
-                  </button>
-                )}
-                {isPostOwner && onDeletePost && (
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDeletePost(post.id);
-                    }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete Post</span>
-                  </button>
+              <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-30">
+                {isPostOwner ? (
+                  <>
+                    {onEditPost && (
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onEditPost(post);
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Edit Post</span>
+                      </button>
+                    )}
+                    {onDeletePost && (
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setConfirmDeleteOpen(true);
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete Post</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={handleCopyLink}
+                      className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <Link2 className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Copy Link</span>
+                    </button>
+                    <button
+                      onClick={handleSharePost}
+                      className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Share Post</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onToggleSave(post.id);
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <Bookmark
+                        className={`w-3.5 h-3.5 ${
+                          post.isSaved ? "fill-teal-600 text-teal-600" : "text-slate-500"
+                        }`}
+                      />
+                      <span>{post.isSaved ? "Unsave Post" : "Save Post"}</span>
+                    </button>
+                    <button
+                      onClick={handleCopyLink}
+                      className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <Link2 className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Copy Link</span>
+                    </button>
+                    <button
+                      onClick={handleSharePost}
+                      className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Share Post</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setReportModalOpen(true);
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                      <span>Report Post</span>
+                    </button>
+                  </>
                 )}
               </div>
             )}
@@ -505,6 +613,70 @@ export function PostCard({
               <span>Post</span>
             </button>
           </form>
+        </div>
+      )}
+      {/* Delete Confirmation Dialog */}
+      {confirmDeleteOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4">
+            <h3 className="text-sm font-bold text-slate-900">Delete Post?</h3>
+            <p className="text-xs text-slate-600">
+              This will permanently delete &ldquo;{post.title}&rdquo;. This action cannot be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => setConfirmDeleteOpen(false)}
+                disabled={isDeleting}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  if (!onDeletePost) return;
+                  setIsDeleting(true);
+                  try {
+                    await onDeletePost(post.id);
+                    setConfirmDeleteOpen(false);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                disabled={isDeleting}
+                className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold"
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Report Post Dialog */}
+      {reportModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900">Report Post</h3>
+              <button
+                onClick={() => setReportModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600">
+              Post reporting is not yet connected to a moderation backend. No report was submitted.
+            </p>
+            <div className="flex justify-end">
+              <button
+                onClick={() => setReportModalOpen(false)}
+                className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </article>
