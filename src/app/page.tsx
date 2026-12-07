@@ -35,6 +35,7 @@ import {
   apiUpdateUser,
 } from "@/lib/api/client";
 import { DevUserSwitcher } from "@/components/dev/DevUserSwitcher";
+import { PublicLandingPage } from "@/components/landing/PublicLandingPage";
 
 // Layout components
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
@@ -519,43 +520,7 @@ function MainApp() {
   }
 
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-xl p-6 sm:p-8 space-y-6 text-center">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-900 text-teal-400 flex items-center justify-center shadow-sm">
-            <Network className="w-6 h-6" />
-          </div>
-          <div className="space-y-2">
-            <p className="text-xs font-bold tracking-[0.2em] uppercase text-teal-600">
-              PROBLEMTRACE
-            </p>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-              Intelligent Real-World Problem Discovery &amp; Solution Network
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
-              Sign in or create an account to explore problem briefs, collaborate with researchers, and track verifiable solutions.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <button
-              onClick={() => router.push("/signup")}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
-            >
-              Sign Up
-            </button>
-            <button
-              onClick={() => router.push("/login")}
-              className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition"
-            >
-              Log In
-            </button>
-          </div>
-          <p className="text-[11px] text-slate-400">
-            New accounts require email verification before accessing the network.
-          </p>
-        </div>
-      </div>
-    );
+    return <PublicLandingPage />;
   }
 
   return (
