@@ -535,6 +535,9 @@ function MainApp() {
         <LeftSidebar
           activeView={activeView}
           setActiveView={(v) => {
+            if (v === "profile") {
+              setViewedProfile(null);
+            }
             setActiveView(v);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
