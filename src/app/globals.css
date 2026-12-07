@@ -47,3 +47,49 @@ button {
 .masonry-accordion-inner {
   overflow: hidden;
 }
+
+/* Global Theme, Font, Size, Density, Motion & Contrast Preferences */
+html[data-font="inter"] body { font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }
+html[data-font="roboto"] body { font-family: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif; }
+html[data-font="poppins"] body { font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif; }
+
+html[data-font-size="small"] { font-size: 14px; }
+html[data-font-size="medium"] { font-size: 16px; }
+html[data-font-size="large"] { font-size: 18px; }
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-theme="dark"] {
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+}
+html[data-theme="dark"] body {
+  background: #0f172a;
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .bg-white {
+  background-color: #1e293b !important;
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .text-slate-900 {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-200\/90 {
+  border-color: #334155 !important;
+}
+
+html[data-high-contrast="true"] body {
+  filter: contrast(1.15);
+}
