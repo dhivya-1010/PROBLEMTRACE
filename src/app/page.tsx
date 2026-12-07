@@ -253,11 +253,30 @@ function MainApp() {
     }
   };
 
-  // Follow / unfollow from ProfileView
+  // Follow / unfollow from ProfileView (optimistic + rollback)
+  const isTogglingFollowRef = useRef(false);
   const handleToggleFollowViewedProfile = async () => {
     if (!requireAuth("follow researchers")) return;
-    if (!profile.id || !viewedProfile?.id) return;
+    if (!profile.id || !viewedProfile?.id || isTogglingFollowRef.current) return;
+    isTogglingFollowRef.current = true;
     const wasFollowing = Boolean(viewedProfile.isFollowing);
+    const prevFollowers = viewedProfile.followersCount;
+    const prevFollowing = profile.followingCount;
+
+    setViewedProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            isFollowing: !wasFollowing,
+            followersCount: Math.max(0, prevFollowers + (wasFollowing ? -1 : 1)),
+          }
+        : null
+    );
+    setProfile((prev) => ({
+      ...prev,
+      followingCount: Math.max(0, prevFollowing + (wasFollowing ? -1 : 1)),
+    }));
+
     try {
       const res = wasFollowing
         ? await apiUnfollowUser(viewedProfile.id, profile.id)
@@ -283,7 +302,22 @@ function MainApp() {
         "info"
       );
     } catch (err) {
+      setViewedProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              isFollowing: wasFollowing,
+              followersCount: prevFollowers,
+            }
+          : null
+      );
+      setProfile((prev) => ({
+        ...prev,
+        followingCount: prevFollowing,
+      }));
       showToast(err instanceof Error ? err.message : "Follow action failed", "error");
+    } finally {
+      isTogglingFollowRef.current = false;
     }
   };
 

@@ -66,7 +66,15 @@ export function UserDiscovery({ viewer, users, onViewProfile, onToggleFollow }: 
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {results.map((result) => {
+        {isLoading && results.length === 0 ? (
+          [1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="h-28 rounded-2xl border border-slate-200 bg-white p-4 animate-pulse"
+            />
+          ))
+        ) : (
+        results.map((result) => {
           const user = usersById.get(result.id) || result;
           const isFollowing = Boolean(user.isFollowing);
           return (
@@ -114,7 +122,7 @@ export function UserDiscovery({ viewer, users, onViewProfile, onToggleFollow }: 
               </div>
             </article>
           );
-        })}
+        }))}
       </div>
       {!isLoading && results.length === 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
