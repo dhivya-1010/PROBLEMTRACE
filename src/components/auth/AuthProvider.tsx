@@ -106,6 +106,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const mapped = mapDbProfile(data as Record<string, unknown>);
         mapped.followersCount = followersCount ?? 0;
         mapped.followingCount = followingCount ?? 0;
+        if (process.env.NODE_ENV === "development") {
+          console.debug("[AuthProvider] Identity trace", {
+            authUserId: authUser.id,
+            loadedProfileId: mapped.id,
+            match: authUser.id === mapped.id,
+          });
+        }
         setProfile(mapped);
       } else {
         loadedUserIdRef.current = authUser.id;
