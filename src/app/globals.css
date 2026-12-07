@@ -1,6 +1,14 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --pt-surface: #ffffff;
+  --pt-surface-muted: #f1f5f9;
+  --pt-sidebar-bg: rgba(241, 245, 249, 0.96);
+  --pt-border: #e2e8f0;
+  --pt-text-primary: #0f172a;
+  --pt-text-secondary: #475569;
+  --pt-text-tertiary: #64748b;
+  --pt-accent: #0d9488;
 }
 
 * {
@@ -67,27 +75,65 @@ html[data-reduced-motion="true"] *::after {
 }
 
 html[data-theme="dark"] {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
+  --background: #0b1120;
+  --foreground: #f8fafc;
+  --pt-surface: #111827;
+  --pt-surface-muted: #1e293b;
+  --pt-sidebar-bg: rgba(15, 23, 42, 0.96);
+  --pt-border: #1f2937;
+  --pt-text-primary: #f8fafc;
+  --pt-text-secondary: #cbd5e1;
+  --pt-text-tertiary: #94a3b8;
+  --pt-accent: #2dd4bf;
+  color-scheme: dark;
 }
 html[data-theme="dark"] body {
-  background: #0f172a;
-  color: #f1f5f9;
+  background: var(--background);
+  color: var(--foreground);
 }
-html[data-theme="dark"] .bg-white {
+html[data-theme="dark"] .bg-\[\#f8fafc\],
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/80 {
+  background-color: #0f172a !important;
+}
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] .bg-white\/70 {
+  background-color: #111827 !important;
+  color: #f8fafc;
+}
+html[data-theme="dark"] .bg-slate-100 {
   background-color: #1e293b !important;
-  color: #f1f5f9;
+  color: #e2e8f0;
 }
-html[data-theme="dark"] .text-slate-900 {
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800 {
   color: #f8fafc !important;
 }
 html[data-theme="dark"] .text-slate-700,
 html[data-theme="dark"] .text-slate-600 {
   color: #cbd5e1 !important;
 }
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-slate-400 {
+  color: #94a3b8 !important;
+}
 html[data-theme="dark"] .border-slate-200,
-html[data-theme="dark"] .border-slate-200\/90 {
+html[data-theme="dark"] .border-slate-200\/90,
+html[data-theme="dark"] .border-slate-200\/80,
+html[data-theme="dark"] .border-slate-100 {
+  border-color: #1f2937 !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
   border-color: #334155 !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #64748b !important;
 }
 
 html[data-high-contrast="true"] body {

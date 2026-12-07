@@ -82,9 +82,9 @@ export function LeftSidebar({
           onToggleExpand();
         }
       }}
-      className={`group/sidebar fixed top-3 bottom-3 left-3 z-50 flex flex-col ${
-        isExpanded ? "w-[244px]" : "w-[64px] hover:w-[244px]"
-      } bg-[#f1f5f9]/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-md shadow-slate-900/5 hover:shadow-xl transition-[width,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] select-none overflow-x-hidden overflow-y-auto motion-reduce:transition-none p-2`}
+      className={`group/sidebar fixed top-3 bottom-3 left-3 z-50 flex flex-col max-h-[calc(100dvh-1.5rem)] ${
+        isExpanded ? "w-[256px]" : "w-[76px] hover:w-[256px]"
+      } bg-[var(--pt-sidebar-bg)] backdrop-blur-md border border-[var(--pt-border)] rounded-2xl shadow-md shadow-slate-900/5 hover:shadow-xl transition-[width,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] select-none overflow-hidden motion-reduce:transition-none p-2.5`}
       aria-label="Sidebar Navigation"
     >
       {/* 1. Brand Logo Header */}
@@ -150,8 +150,10 @@ export function LeftSidebar({
         </button>
       </div>
 
+      {/* Scrollable Middle Navigation */}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-none space-y-2">
       {/* 3. Primary Navigation Items */}
-      <nav className="space-y-1 shrink-0" aria-label="Main Navigation">
+      <nav className="space-y-1.5 shrink-0" aria-label="Main Navigation">
         {primaryNav.map((item) => {
           const Icon = item.icon;
           const isActive = activeView === item.id;
@@ -175,11 +177,11 @@ export function LeftSidebar({
                 <div className="absolute left-0.5 top-2 bottom-2 w-1 rounded-full bg-teal-600 transition-all duration-200" />
               )}
 
-              {/* Centered Icon Container (Fixed 48px width) */}
-              <div className="w-[48px] h-10 shrink-0 flex items-center justify-center relative">
+              {/* Centered Icon Container (Fixed 52px width) */}
+              <div className="w-[52px] h-10 shrink-0 flex items-center justify-center relative">
                 <Icon
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    isActive ? "text-teal-600 scale-105" : "text-slate-500 group-hover/sidebar:text-slate-800"
+                  className={`w-[18px] h-[18px] transition-transform duration-200 ${
+                    isActive ? "text-teal-500 scale-105" : "text-slate-500 group-hover/sidebar:text-slate-700"
                   }`}
                 />
                 {/* Collapsed notification/message dot indicator */}
@@ -247,7 +249,7 @@ export function LeftSidebar({
                 {isActive && (
                   <div className="absolute left-0.5 top-1.5 bottom-1.5 w-1 rounded-full bg-teal-600 transition-all duration-200" />
                 )}
-                <div className="w-[48px] h-9 shrink-0 flex items-center justify-center">
+                <div className="w-[52px] h-9 shrink-0 flex items-center justify-center">
                   <Icon
                     className={`w-4 h-4 transition-transform duration-200 ${
                       isActive ? "text-teal-700 scale-105" : "text-slate-500 group-hover/sidebar:text-slate-800"
@@ -268,9 +270,10 @@ export function LeftSidebar({
           })}
         </div>
       </div>
+      </div>
 
-      {/* 5. User Mini Profile / Auth Action at Bottom */}
-      <div className="mt-auto pt-2.5 border-t border-slate-200/60 shrink-0 space-y-1">
+      {/* 5. User Mini Profile / Auth Action at Bottom (Fixed Footer) */}
+      <div className="shrink-0 pt-2.5 border-t border-[var(--pt-border)] space-y-1">
         {isAuthenticated ? (
           <>
             <div
@@ -289,7 +292,7 @@ export function LeftSidebar({
               }}
               className="w-full h-11 flex items-center rounded-xl hover:bg-white/80 cursor-pointer transition-all overflow-hidden focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:outline-hidden"
             >
-              <div className="w-[48px] h-11 shrink-0 flex items-center justify-center">
+              <div className="w-[52px] h-11 shrink-0 flex items-center justify-center">
                 <img
                   src={profile.avatar}
                   alt={profile.name}
@@ -320,7 +323,7 @@ export function LeftSidebar({
                 aria-label="Sign Out"
                 className="w-full h-9 flex items-center rounded-xl text-xs text-rose-600 hover:bg-rose-50 disabled:opacity-60 transition-all overflow-hidden"
               >
-                <div className="w-[48px] h-9 shrink-0 flex items-center justify-center">
+                <div className="w-[52px] h-9 shrink-0 flex items-center justify-center">
                   <LogOut className="w-4 h-4" />
                 </div>
                 <span
@@ -345,7 +348,7 @@ export function LeftSidebar({
             aria-label="Sign In"
             className="w-full h-10 flex items-center rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all overflow-hidden"
           >
-            <div className="w-[48px] h-10 shrink-0 flex items-center justify-center">
+            <div className="w-[52px] h-10 shrink-0 flex items-center justify-center">
               <LogIn className="w-4 h-4 text-teal-400" />
             </div>
             <span

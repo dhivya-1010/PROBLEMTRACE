@@ -640,6 +640,9 @@
   .h-64 {
     height: calc(var(--spacing) * 64);
   }
+  .h-\[18px\] {
+    height: 18px;
+  }
   .h-\[88vh\] {
     height: 88vh;
   }
@@ -678,6 +681,9 @@
   }
   .max-h-\[780px\] {
     max-height: 780px;
+  }
+  .min-h-0 {
+    min-height: 0px;
   }
   .min-h-8 {
     min-height: calc(var(--spacing) * 8);
@@ -760,6 +766,9 @@
   .w-80 {
     width: calc(var(--spacing) * 80);
   }
+  .w-\[18px\] {
+    width: 18px;
+  }
   .w-\[48px\] {
     width: 48px;
   }
@@ -772,11 +781,17 @@
   .w-\[72px\] {
     width: 72px;
   }
+  .w-\[76px\] {
+    width: 76px;
+  }
   .w-\[240px\] {
     width: 240px;
   }
   .w-\[244px\] {
     width: 244px;
+  }
+  .w-\[256px\] {
+    width: 256px;
   }
   .w-\[260px\] {
     width: 260px;
@@ -2338,6 +2353,9 @@
     :is(:where(.group\/sidebar):hover .group-hover\/sidebar\:rotate-90) {
       rotate: 90deg;
     }
+    :is(:where(.group\/sidebar):hover .group-hover\/sidebar\:text-slate-700) {
+      color: var(--color-slate-700);
+    }
     :is(:where(.group\/sidebar):hover .group-hover\/sidebar\:text-slate-800) {
       color: var(--color-slate-800);
     }
@@ -2363,8 +2381,8 @@
     .hover\:w-\[240px\]:hover {
       width: 240px;
     }
-    .hover\:w-\[244px\]:hover {
-      width: 244px;
+    .hover\:w-\[256px\]:hover {
+      width: 256px;
     }
     .hover\:scale-105:hover {
       --tw-scale-x: 105%;
