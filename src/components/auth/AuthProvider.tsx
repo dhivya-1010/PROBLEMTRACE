@@ -63,9 +63,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const loadedUserIdRef = useRef<string | null>(null);
+  const requestIdRef = useRef(0);
 
   const loadProfileForUser = useCallback(
     async (authUser: User | null, force = false) => {
+      const requestId = ++requestIdRef.current;
+
       if (!authUser) {
         loadedUserIdRef.current = null;
         setProfile(null);
@@ -74,6 +77,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (!force && loadedUserIdRef.current === authUser.id) {
         return;
+      }
+
+      if (loadedUserIdRef.current !== authUser.id) {
+        loadedUserIdRef.current = null;
+        setProfile(null);
       }
 
       const [{ data, error }, { count: followersCount }, { count: followingCount }] =
@@ -88,6 +96,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .select("*", { count: "exact", head: true })
             .eq("follower_id", authUser.id),
         ]);
+
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
 
       if (!error && data) {
         loadedUserIdRef.current = authUser.id;
@@ -154,11 +166,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const nextUser = session?.user ?? null;
-      setUser(nextUser);
-      await loadProfileForUser(nextUser);
-      setIsLoading(false);
+    } = supabase.auth.onAuthStateChange(async (event) => {
+      if (!active) return;
+
+      if (event === "SIGNED_OUT") {
+        requestIdRef.current += 1;
+        loadedUserIdRef.current = null;
+        setUser(null);
+        setProfile(null);
+        setIsLoading(false);
+        return;
+      }
+
+      const {
+        data: { user: verifiedUser },
+      } = await supabase.auth.getUser();
+      if (!active) return;
+
+      setUser(verifiedUser);
+      await loadProfileForUser(verifiedUser, event === "SIGNED_IN");
+      if (active) setIsLoading(false);
     });
 
     return () => {
@@ -168,10 +195,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [supabase, loadProfileForUser]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    requestIdRef.current += 1;
     loadedUserIdRef.current = null;
     setUser(null);
     setProfile(null);
+    await supabase.auth.signOut();
   }, [supabase]);
 
   const refreshProfile = useCallback(async () => {

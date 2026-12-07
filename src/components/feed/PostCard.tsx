@@ -21,6 +21,7 @@ import {
   X
 } from "lucide-react";
 import { PostItem } from "@/types";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/Toast";
 
 interface PostCardProps {
@@ -50,6 +51,8 @@ export function PostCard({
   onDeleteComment,
   onViewProfile,
 }: PostCardProps) {
+  const { user } = useAuth();
+  const isPostOwner = Boolean(user?.id && post.authorId === user.id);
   const { showToast } = useToast();
   const [showComments, setShowComments] = useState(false);
   const [commentInput, setCommentInput] = useState("");
@@ -169,7 +172,7 @@ export function PostCard({
             </button>
             {menuOpen && (
               <div className="absolute right-0 mt-1 w-40 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-30">
-                {onEditPost && (
+                {isPostOwner && onEditPost && (
                   <button
                     onClick={() => {
                       setMenuOpen(false);
@@ -181,7 +184,7 @@ export function PostCard({
                     <span>Edit Post</span>
                   </button>
                 )}
-                {onDeletePost && (
+                {isPostOwner && onDeletePost && (
                   <button
                     onClick={() => {
                       setMenuOpen(false);

@@ -10,7 +10,8 @@ import {
   Search,
   PlusSquare,
   Sparkles,
-  Network
+  Network,
+  LogOut
 } from "lucide-react";
 import { mockStories } from "@/data/mockData";
 import { PostItem, UserProfile, UserRecord } from "@/types";
@@ -105,6 +106,20 @@ function MainApp() {
 
   // Sidebar expand state (Click-to-expand, click-outside-to-shrink)
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      setViewedProfile(null);
+      showToast("Signed out", "info");
+      router.push("/login");
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
   const sidebarContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -178,10 +193,23 @@ function MainApp() {
     };
   }, [showToast]);
 
-  // Sync authenticated Supabase profile into active profile when logged in
+  // Sync authenticated Supabase profile into active profile when logged in, and clear on logout
   useEffect(() => {
     if (isAuthenticated && authProfile) {
       setProfile(authProfile);
+    } else if (!isAuthenticated) {
+      setViewedProfile(null);
+      setProfile((prev) => ({
+        ...prev,
+        id: "",
+        userCode: undefined,
+        name: "Guest Researcher",
+        displayName: "Guest Researcher",
+        username: "guest",
+        handle: "@guest",
+        followersCount: 0,
+        followingCount: 0,
+      }));
     }
   }, [isAuthenticated, authProfile]);
 
@@ -494,11 +522,9 @@ function MainApp() {
           isExpanded={isSidebarExpanded}
           onToggleExpand={() => setIsSidebarExpanded((prev) => !prev)}
           isAuthenticated={isAuthenticated}
+          isSigningOut={isSigningOut}
           onSignIn={() => router.push("/login")}
-          onSignOut={async () => {
-            await signOut();
-            showToast("Signed out", "info");
-          }}
+          onSignOut={handleSignOut}
         />
       </div>
 
@@ -530,6 +556,17 @@ function MainApp() {
             <Bell className="w-5 h-5" />
             <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-teal-500" />
           </button>
+          {isAuthenticated && (
+            <button
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="p-1.5 text-rose-600 hover:text-rose-700 disabled:opacity-50"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+          )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-1.5 text-slate-700 hover:text-slate-900"

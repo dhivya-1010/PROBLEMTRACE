@@ -34,6 +34,7 @@ interface LeftSidebarProps {
   isExpanded?: boolean;
   onToggleExpand?: () => void;
   isAuthenticated?: boolean;
+  isSigningOut?: boolean;
   onSignOut?: () => void;
   onSignIn?: () => void;
 }
@@ -48,6 +49,7 @@ export function LeftSidebar({
   isExpanded = false,
   onToggleExpand,
   isAuthenticated = false,
+  isSigningOut = false,
   onSignOut,
   onSignIn,
 }: LeftSidebarProps) {
@@ -313,9 +315,10 @@ export function LeftSidebar({
                   e.stopPropagation();
                   onSignOut();
                 }}
+                disabled={isSigningOut}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="w-full h-9 flex items-center rounded-xl text-xs text-rose-600 hover:bg-rose-50 transition-all overflow-hidden"
+                className="w-full h-9 flex items-center rounded-xl text-xs text-rose-600 hover:bg-rose-50 disabled:opacity-60 transition-all overflow-hidden"
               >
                 <div className="w-[48px] h-9 shrink-0 flex items-center justify-center">
                   <LogOut className="w-4 h-4" />
@@ -327,7 +330,7 @@ export function LeftSidebar({
                       : "opacity-0 -translate-x-2 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0"
                   }`}
                 >
-                  Sign Out
+                  {isSigningOut ? "Signing out..." : "Sign Out"}
                 </span>
               </button>
             )}

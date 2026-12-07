@@ -18,6 +18,7 @@ import {
   Check
 } from "lucide-react";
 import { PostItem } from "@/types";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/Toast";
 import { apiGetRelatedProblems } from "@/lib/api/client";
 
@@ -52,6 +53,8 @@ export function PostDetailModal({
   onViewProfile,
   onSelectPost,
 }: PostDetailModalProps) {
+  const { user } = useAuth();
+  const isPostOwner = Boolean(user?.id && post?.authorId === user.id);
   const { showToast } = useToast();
   const [commentInput, setCommentInput] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
@@ -143,7 +146,7 @@ export function PostDetailModal({
               </div>
             </div>
             <div className="flex items-center gap-1">
-              {onEditPost && (
+              {isPostOwner && onEditPost && (
                 <button
                   onClick={() => {
                     onClose();
@@ -155,7 +158,7 @@ export function PostDetailModal({
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
               )}
-              {onDeletePost && (
+              {isPostOwner && onDeletePost && (
                 <button
                   onClick={async () => {
                     await onDeletePost(post.id);
