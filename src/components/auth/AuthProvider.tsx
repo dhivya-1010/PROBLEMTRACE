@@ -76,15 +76,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", authUser.id)
-        .maybeSingle();
+      const [{ data, error }, { count: followersCount }, { count: followingCount }] =
+        await Promise.all([
+          supabase.from("profiles").select("*").eq("id", authUser.id).maybeSingle(),
+          supabase
+            .from("follows")
+            .select("*", { count: "exact", head: true })
+            .eq("following_id", authUser.id),
+          supabase
+            .from("follows")
+            .select("*", { count: "exact", head: true })
+            .eq("follower_id", authUser.id),
+        ]);
 
       if (!error && data) {
         loadedUserIdRef.current = authUser.id;
-        setProfile(mapDbProfile(data as Record<string, unknown>));
+        const mapped = mapDbProfile(data as Record<string, unknown>);
+        mapped.followersCount = followersCount ?? 0;
+        mapped.followingCount = followingCount ?? 0;
+        setProfile(mapped);
       } else {
         loadedUserIdRef.current = authUser.id;
         const metaUsername = String(

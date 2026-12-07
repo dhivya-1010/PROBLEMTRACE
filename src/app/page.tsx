@@ -88,6 +88,7 @@ function MainApp() {
     profile: authProfile,
     isAuthenticated,
     signOut,
+    refreshProfile,
   } = useAuth();
 
   const requireAuth = (actionLabel: string): boolean => {
@@ -224,6 +225,7 @@ function MainApp() {
 
   // Follow / unfollow from ProfileView
   const handleToggleFollowViewedProfile = async () => {
+    if (!requireAuth("follow researchers")) return;
     if (!profile.id || !viewedProfile?.id) return;
     const wasFollowing = Boolean(viewedProfile.isFollowing);
     try {
@@ -257,14 +259,14 @@ function MainApp() {
 
   // Save profile changes via PATCH /api/users/[id]
   const handleSaveProfile = async (updated: UserProfile) => {
+    if (!requireAuth("edit your profile")) return;
     if (!profile.id) {
       showToast("No active user profile loaded", "error");
       return;
     }
     const savedUser = await apiUpdateUser(profile.id, updated);
     setProfile(savedUser);
-    const refreshedPosts = await apiGetPosts(savedUser.id);
-    setPosts(refreshedPosts);
+    await refreshProfile();
   };
 
   // Add new post via POST /api/posts

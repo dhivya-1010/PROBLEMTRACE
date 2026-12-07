@@ -17,6 +17,7 @@ import {
 import { PostConstraint, PostItem, UserProfile } from "@/types";
 import { useToast } from "@/components/ui/Toast";
 import { apiCheckDuplicateProblems } from "@/lib/api/client";
+import { createClient } from "@/lib/supabase/client";
 
 export interface PostFormPayload {
   title: string;
@@ -100,6 +101,41 @@ export function CreatePostModal({
 
   const [selectedImage, setSelectedImage] = useState(sampleImages[0].url);
   const [imageCaption, setImageCaption] = useState(sampleImages[0].name);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const supabase = createClient();
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id || profile.id;
+      const ext = file.name.split(".").pop() || "png";
+      const filePath = `${userId}/post-${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("post-media")
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        showToast(uploadError.message || "Failed to upload image", "error");
+        return;
+      }
+
+      const { data: publicData } = supabase.storage
+        .from("post-media")
+        .getPublicUrl(filePath);
+
+      setSelectedImage(publicData.publicUrl);
+      setImageCaption(file.name);
+      showToast("Image uploaded to post-media", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Image upload failed", "error");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   // Constraints
   const [constraints, setConstraints] = useState<PostConstraint[]>([
@@ -350,10 +386,23 @@ export function CreatePostModal({
 
           {/* Image / Attachment Selection */}
           <div>
-            <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-teal-600" />
-              <span>Technical Visual / Diagram</span>
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <ImageIcon className="w-3.5 h-3.5 text-teal-600" />
+                <span>Technical Visual / Diagram</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer transition">
+                <Upload className="w-3 h-3" />
+                <span>{uploadingImage ? "Uploading..." : "Upload Image"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                  className="hidden"
+                />
+              </label>
+            </div>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {sampleImages.map((img, i) => (
                 <div

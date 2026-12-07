@@ -5,6 +5,7 @@ import { X, Check, Upload, User, Globe, MapPin, Tag } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import { UserProfile } from "@/types";
 import { useToast } from "@/components/ui/Toast";
+import { createClient } from "@/lib/supabase/client";
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -32,7 +33,38 @@ export function EditProfileModal({
   const [skillsText, setSkillsText] = useState(profile.skills.join(", "));
   const [interestsText, setInterestsText] = useState((profile.interests || []).join(", "));
   const [avatar, setAvatar] = useState(profile.avatar);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !profile.id) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select an image file", "error");
+      return;
+    }
+    try {
+      setIsUploadingAvatar(true);
+      const supabase = createClient();
+      const ext = file.name.split(".").pop() || "png";
+      const filePath = `${profile.id}/avatar-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      setAvatar(data.publicUrl);
+      showToast("Avatar uploaded!", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Avatar upload failed", "error");
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -127,7 +159,7 @@ export function EditProfileModal({
                 alt="Selected avatar"
                 className="w-16 h-16 rounded-full object-cover ring-2 ring-teal-500 shadow-sm shrink-0"
               />
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {sampleAvatars.map((av, idx) => (
                   <img
                     key={idx}
@@ -139,6 +171,17 @@ export function EditProfileModal({
                     }`}
                   />
                 ))}
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                  <Upload className="w-3.5 h-3.5 text-teal-600" />
+                  <span>{isUploadingAvatar ? "Uploading..." : "Upload"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    disabled={isUploadingAvatar}
+                    className="hidden"
+                  />
+                </label>
               </div>
             </div>
           </div>

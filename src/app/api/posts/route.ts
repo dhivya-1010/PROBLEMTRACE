@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { postService } from "@/lib/services/postService";
+import { supabasePostService } from "@/lib/supabase/postService";
 import { jsonError, jsonOk } from "@/lib/utils/apiResponse";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const posts = await postService.listPosts({
+    const posts = await supabasePostService.listPosts({
       viewerUserId: searchParams.get("userId") || undefined,
       authorId: searchParams.get("authorId") || undefined,
       category: searchParams.get("category") || undefined,
@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const created = await postService.createPost(body);
+    const { authorId: _ignoredAuthorId, ...payload } = body;
+    const created = await supabasePostService.createPost(payload);
     return jsonOk(created, 201);
   } catch (err) {
     return jsonError(err);
