@@ -156,29 +156,13 @@ function MainApp() {
     async function loadInitialData() {
       try {
         setIsLoadingData(true);
-        const users = await apiGetUsers();
+        const [users, loadedPosts] = await Promise.all([
+          apiGetUsers(),
+          apiGetPosts(authProfile?.id),
+        ]);
         if (!active) return;
         setAllUsers(users);
-
-        const storedDevUserId =
-          typeof window !== "undefined"
-            ? sessionStorage.getItem("problemtrace_dev_active_user_id")
-            : null;
-        const primaryUser =
-          (storedDevUserId && users.find((u) => u.id === storedDevUserId)) ||
-          users.find((u) => u.userCode === "USR-000001") ||
-          users[0];
-
-        if (primaryUser) {
-          const fullUser = await apiGetUser(primaryUser.id);
-          if (!active) return;
-          setProfile(fullUser);
-          const loadedPosts = await apiGetPosts(fullUser.id);
-          if (active) setPosts(loadedPosts);
-        } else {
-          const loadedPosts = await apiGetPosts();
-          if (active) setPosts(loadedPosts);
-        }
+        setPosts(loadedPosts);
       } catch (err) {
         console.error("Failed to load data from API:", err);
         if (active) {
