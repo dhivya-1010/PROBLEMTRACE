@@ -182,18 +182,49 @@ export const supabaseProfileService = {
     }
 
     const supabase = await createClient();
+
+    const { data: existingProfile, error: existingError } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", authUserId)
+      .maybeSingle();
+
+    if (existingError) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[updateOwnProfile] lookup error:", existingError.code, existingError.message);
+      }
+      throw new AppError(existingError.message, 400);
+    }
+
+    if (!existingProfile) {
+      throw new AppError(
+        "Profile record not found for the authenticated user.",
+        404
+      );
+    }
+
     const { data, error } = await supabase
       .from("profiles")
       .update(patch)
       .eq("id", authUserId)
       .select("*")
-      .single();
+      .maybeSingle();
 
     if (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[updateOwnProfile] update error:", error.code, error.message);
+      }
       if (error.code === "23505") {
         throw new AppError("Username is already taken", 409);
       }
       throw new AppError(error.message, 400);
+    }
+
+    if (!data || data.id !== authUserId) {
+      throw new AppError(
+        "Profile update was blocked by row-level security or no matching profile was updated.",
+        403
+      );
     }
 
     const { data: follows } = await supabase.from("follows").select("*");

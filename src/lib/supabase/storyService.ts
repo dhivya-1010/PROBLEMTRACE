@@ -205,9 +205,10 @@ export const supabaseStoryService = {
         )
       `
       )
-      .single();
+      .maybeSingle();
 
     if (error) throw new AppError(error.message, 400);
+    if (!data) throw new AppError("Story could not be created or read back", 403);
 
     const author = data.author as unknown as {
       username: string;
