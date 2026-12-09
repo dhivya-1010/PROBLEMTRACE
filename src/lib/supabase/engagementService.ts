@@ -67,7 +67,50 @@ async function requireAuthenticatedUserId(): Promise<string> {
   if (error || !data.user) {
     throw new AppError("Authentication required", 401);
   }
-  return data.user.id;
+
+  const user = data.user;
+  const { data: existingProfile } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!existingProfile) {
+    const baseUsername = String(
+      user.user_metadata?.username ||
+        user.email?.split("@")[0] ||
+        `user_${user.id.slice(0, 8)}`
+    )
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "_")
+      .slice(0, 22);
+    const safeUsername =
+      baseUsername.length >= 3
+        ? `${baseUsername}_${user.id.slice(0, 4)}`
+        : `user_${user.id.slice(0, 8)}`;
+    const displayName = String(
+      user.user_metadata?.display_name ||
+        user.user_metadata?.full_name ||
+        safeUsername
+    );
+
+    const { error: insertProfileError } = await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        username: safeUsername,
+        display_name: displayName,
+      });
+
+    if (insertProfileError && insertProfileError.code !== "23505") {
+      throw new AppError(
+        "Authenticated user does not have a profile record",
+        409
+      );
+    }
+  }
+
+  return user.id;
 }
 
 export const supabaseEngagementService = {
@@ -211,9 +254,15 @@ export const supabaseEngagementService = {
         content: text,
       })
       .select(COMMENT_SELECT)
-      .single();
+      .maybeSingle();
 
     if (error) throw new AppError(error.message, 400);
+    if (!data) {
+      throw new AppError(
+        "Comment could not be created or read back (RLS or missing post)",
+        403
+      );
+    }
 
     return mapCommentRow(data as unknown as SupabaseCommentRow);
   },
@@ -245,9 +294,15 @@ export const supabaseEngagementService = {
       .eq("id", id)
       .eq("author_id", userId)
       .select(COMMENT_SELECT)
-      .single();
+      .maybeSingle();
 
     if (error) throw new AppError(error.message, 400);
+    if (!data) {
+      throw new AppError(
+        "Comment could not be updated or read back (RLS or missing record)",
+        403
+      );
+    }
 
     return mapCommentRow(data as unknown as SupabaseCommentRow);
   },
@@ -329,9 +384,15 @@ export const supabaseEngagementService = {
       .from("bookmarks")
       .insert({ post_id: postId, user_id: userId })
       .select("id, post_id, user_id, created_at")
-      .single();
+      .maybeSingle();
 
     if (error) throw new AppError(error.message, 400);
+    if (!data) {
+      throw new AppError(
+        "Bookmark could not be saved or read back (RLS or missing post)",
+        403
+      );
+    }
 
     return {
       id: data.id,

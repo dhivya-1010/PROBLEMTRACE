@@ -350,10 +350,16 @@ export const supabasePostService = {
         cdev_match: input.cdevMatch ?? null,
       })
       .select(POST_SELECT)
-      .single();
+      .maybeSingle();
 
     if (error) {
       throw new AppError(error.message, 500);
+    }
+    if (!data) {
+      throw new AppError(
+        "Post could not be created or read back (RLS or missing profile)",
+        403
+      );
     }
 
     return mapSupabasePostToItem(
@@ -443,10 +449,16 @@ export const supabasePostService = {
       .eq("id", id)
       .eq("author_id", viewerUserId)
       .select(POST_SELECT)
-      .single();
+      .maybeSingle();
 
     if (error) {
       throw new AppError(error.message, 500);
+    }
+    if (!data) {
+      throw new AppError(
+        "Post could not be updated or read back (RLS or missing record)",
+        403
+      );
     }
 
     const [comments, likes, bookmarks] = await Promise.all([
