@@ -559,22 +559,7 @@ function MainApp() {
 
   const isFeedView = activeView === "home";
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-6">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center shadow-sm">
-            <Network className="w-5 h-5 animate-pulse" />
-          </div>
-          <p className="text-xs font-semibold tracking-wider uppercase text-slate-500">
-            Verifying session...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
+  if (authLoading || !isAuthenticated) {
     return <PublicLandingPage />;
   }
 
