@@ -101,8 +101,45 @@ function MainApp() {
     return false;
   };
 
-  // Navigation State
-  const [activeView, setActiveView] = useState<string>("home");
+  // Navigation State (synced with browser history for Back button support)
+  const [activeView, setActiveViewState] = useState<string>("home");
+  const setActiveView = (nextView: string) => {
+    setActiveViewState(nextView);
+    if (typeof window !== "undefined") {
+      const targetUrl =
+        nextView === "home" ? "/" : `/?view=${encodeURIComponent(nextView)}`;
+      if (window.location.pathname + window.location.search !== targetUrl) {
+        window.history.pushState({ view: nextView }, "", targetUrl);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const initialView = params.get("view") || "home";
+    if (initialView !== "home") {
+      setActiveViewState(initialView);
+    }
+    window.history.replaceState(
+      { view: initialView },
+      "",
+      window.location.pathname + window.location.search
+    );
+
+    const handlePopState = (event: PopStateEvent) => {
+      const stateView = (event.state as { view?: string } | null)?.view;
+      const urlView = new URLSearchParams(window.location.search).get("view");
+      const target = stateView || urlView || "home";
+      setActiveViewState(target);
+      if (target === "profile") {
+        setViewedProfile(null);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedExploreTag, setSelectedExploreTag] = useState<string>("");
 
