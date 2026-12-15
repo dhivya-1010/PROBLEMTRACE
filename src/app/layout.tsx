@@ -6,9 +6,34 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { PreferencesProvider } from "@/components/settings/PreferencesProvider";
 
 export const metadata: Metadata = {
-  title: "PROBLEMTRACE - Every Problem Has a History. Every Solution Leaves Evidence.",
+  metadataBase: new URL("https://problemtrace.app.beta4ge.cv"),
+  title: {
+    default: "PROBLEMTRACE | Discover Problems. Connect Solutions.",
+    template: "%s | PROBLEMTRACE",
+  },
   description:
-    "A constraint-driven scientific research and verifiable solution lineage social workspace.",
+    "Discover real-world problems, connect with researchers and problem solvers, explore related challenges, and collaborate through PROBLEMTRACE.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "https://problemtrace.app.beta4ge.cv",
+    siteName: "PROBLEMTRACE",
+    title: "PROBLEMTRACE | Discover Problems. Connect Solutions.",
+    description:
+      "Discover real-world problems, connect with researchers and problem solvers, explore related challenges, and collaborate through PROBLEMTRACE.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PROBLEMTRACE | Discover Problems. Connect Solutions.",
+    description:
+      "Discover real-world problems, connect with researchers and problem solvers, explore related challenges, and collaborate through PROBLEMTRACE.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
@@ -22,6 +47,35 @@ export default function RootLayout({
         <meta
           name="google-site-verification"
           content="c_0o7URUUkCS6aa5jZPgUkoQGQFCGsKw0ZDo9uS3mN8"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "PROBLEMTRACE",
+                  url: "https://problemtrace.app.beta4ge.cv",
+                },
+                {
+                  "@type": "WebSite",
+                  name: "PROBLEMTRACE",
+                  url: "https://problemtrace.app.beta4ge.cv",
+                  description:
+                    "Intelligent Real-World Problem Discovery and Solution Network",
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  name: "PROBLEMTRACE",
+                  applicationCategory: "SocialNetworkingApplication",
+                  operatingSystem: "Web",
+                  url: "https://problemtrace.app.beta4ge.cv",
+                },
+              ],
+            }),
+          }}
         />
 
         <script
